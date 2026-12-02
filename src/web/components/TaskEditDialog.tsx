@@ -1,9 +1,9 @@
 import { Plus, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import type { Task } from "@/server/types";
 import { formatDateField } from "../lib/date-field";
 import { useHotkeyScope } from "../lib/hotkeys";
 import {
@@ -41,58 +41,101 @@ export function TaskEditDialog() {
 	const titleRef = useRef<HTMLTextAreaElement>(null);
 	const closeRef = useRef<HTMLButtonElement>(null);
 
+	const taskId = task?.id;
+	// Refs are updated in an effect, so the flush in the cleanup below still
+	// sees the task and draft that were open before a close or task switch.
+	const latest = useRef({ task, draft, projects });
+	const savedDraft = useRef("");
+	const undoRecorded = useRef(false);
+	useEffect(() => {
+		latest.current = { task, draft, projects };
+	});
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reset only when a different task opens, not when the saved copy refreshes.
 	useEffect(() => {
 		if (!task) return;
-		setDraft(taskToDraft(task));
+		const next = taskToDraft(task);
+		setDraft(next);
+		savedDraft.current = JSON.stringify(next);
+		undoRecorded.current = false;
 		setCalendarEventUid(task.calendarEventUid ?? null);
 		setError("");
-	}, [task]);
+	}, [taskId]);
 	useEffect(() => {
 		if (task && !isMobile)
 			requestAnimationFrame(() => closeRef.current?.focus());
 	}, [task, isMobile]);
-	const submit = (complete = false) => {
-		if (!task || updateTask.isPending || completeTask.isPending) return;
-		const result = resolveTaskDraft(draft, projects, task);
-		if (result.error) {
-			setError(result.error);
-			return;
-		}
-		if (!result.input) return;
-		updateTask.mutate(
-			{
-				taskId: task.id,
-				before: task,
-				input: {
-					...result.input,
-					dueTimezone: result.input.dueTimezone ?? undefined,
+
+	const save = useCallback(
+		(onSaved?: (saved: Task) => void) => {
+			const { task: current, draft: next, projects: all } = latest.current;
+			if (!current) return;
+			const serialized = JSON.stringify(next);
+			if (serialized === savedDraft.current) {
+				onSaved?.(current);
+				return;
+			}
+			const result = resolveTaskDraft(next, all, current);
+			if (result.error) {
+				setError(result.error);
+				return;
+			}
+			if (!result.input) return;
+			setError("");
+			savedDraft.current = serialized;
+			// One undo step per editing session, back to how the task was opened.
+			const before = undoRecorded.current ? undefined : current;
+			undoRecorded.current = true;
+			updateTask.mutate(
+				{
+					taskId: current.id,
+					before,
+					input: {
+						...result.input,
+						dueTimezone: result.input.dueTimezone ?? undefined,
+					},
 				},
-			},
-			{
-				onSuccess: (saved) => {
-					if (complete)
-						completeTask.mutate(saved, {
-							onSuccess: () => {
-								toast.success(
-									saved.status === "completed"
-										? "Task reopened"
-										: "Task completed",
-								);
-								ui.closeTaskEditor();
-							},
-							onError: (err) => setError(err.message),
-						});
-					else {
-						toast.success("Changes saved");
-						ui.closeTaskEditor();
-					}
+				{
+					onSuccess: (saved) => onSaved?.(saved),
+					onError: (err) => {
+						savedDraft.current = "";
+						setError(err.message);
+					},
+				},
+			);
+		},
+		[updateTask.mutate],
+	);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: save whenever the draft changes.
+	useEffect(() => {
+		if (!task) return;
+		const timer = setTimeout(() => save(), 600);
+		return () => clearTimeout(timer);
+	}, [draft]);
+	// Closing the editor or switching task saves what is still pending.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: flush on task change only.
+	useEffect(() => () => save(), [taskId]);
+
+	const toggleComplete = () => {
+		if (!task || completeTask.isPending) return;
+		save((saved) =>
+			completeTask.mutate(saved, {
+				onSuccess: () => {
+					toast.success(
+						saved.status === "completed" ? "Task reopened" : "Task completed",
+					);
+					ui.closeTaskEditor();
 				},
 				onError: (err) => setError(err.message),
-			},
+			}),
 		);
 	};
 	useHotkeyScope(
-		{ escape: () => ui.closeTaskEditor(), "mod+enter": () => submit() },
+		{
+			escape: () => ui.closeTaskEditor(),
+			"mod+enter": () => ui.closeTaskEditor(),
+		},
 		{ enabled: task !== null, allowInInput: true },
 	);
 	const linkMeeting = (event: { uid: string; startAt: string } | null) => {
@@ -119,7 +162,7 @@ export function TaskEditDialog() {
 			id={formId}
 			onSubmit={(e) => {
 				e.preventDefault();
-				submit();
+				save();
 			}}
 		>
 			<TaskFields
@@ -161,20 +204,19 @@ export function TaskEditDialog() {
 			)}
 		</form>
 	);
-	const pending = updateTask.isPending || completeTask.isPending;
 	const footer = (
 		<div className="flex items-center justify-between gap-3 pt-5">
 			<button
 				type="button"
-				disabled={pending}
-				onClick={() => submit(true)}
+				disabled={completeTask.isPending}
+				onClick={toggleComplete}
 				className="min-h-11 md:min-h-9 text-xs text-muted disabled:opacity-50"
 			>
 				{task?.status === "completed" ? "Reopen task" : "Mark complete"}
 			</button>
-			<Button type="submit" form={formId} disabled={pending}>
-				{pending ? "Saving…" : "Save changes"}
-			</Button>
+			<output className="text-xs text-muted">
+				{updateTask.isPending ? "Saving…" : "Changes save automatically"}
+			</output>
 		</div>
 	);
 	if (isMobile)
@@ -209,7 +251,7 @@ export function TaskEditDialog() {
 							onClick={() => ui.closeTaskEditor()}
 							className="min-h-11 md:min-h-9 px-2 text-xs text-muted"
 						>
-							Cancel
+							Done
 						</button>
 					</header>
 					<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-3">

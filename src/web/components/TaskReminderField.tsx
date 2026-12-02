@@ -1,6 +1,6 @@
 import { format, parseISO } from "date-fns";
 import { Bell, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -32,14 +32,16 @@ export function TaskReminderField({ taskId }: { taskId: number }) {
 
 	const [date, setDate] = useState(() => format(new Date(), "yyyy-MM-dd"));
 	const [time, setTime] = useState("09:00");
+	useEffect(() => {
+		if (!existing) return;
+		const at = parseISO(existing.remindAt);
+		setDate(format(at, "yyyy-MM-dd"));
+		setTime(format(at, "HH:mm"));
+	}, [existing]);
 
-	const save = () => {
-		if (!date) {
-			toast.error("Pick a reminder date");
-			return;
-		}
-		const dt = new Date(`${date}T${time}:00`);
-		if (Number.isNaN(dt.getTime())) {
+	const save = (nextDate: string, nextTime: string) => {
+		const dt = new Date(`${nextDate}T${nextTime}:00`);
+		if (!nextDate || Number.isNaN(dt.getTime())) {
 			toast.error("Invalid reminder date");
 			return;
 		}
@@ -50,6 +52,15 @@ export function TaskReminderField({ taskId }: { taskId: number }) {
 				onError: (err) => toast.error(err.message),
 			},
 		);
+	};
+	const changeDate = (next: string) => {
+		setDate(next);
+		save(next, time);
+	};
+	const changeTime = (next: string) => {
+		if (!next) return;
+		setTime(next);
+		save(date, next);
 	};
 
 	const remove = () => {
@@ -73,13 +84,13 @@ export function TaskReminderField({ taskId }: { taskId: number }) {
 			</span>
 			<DateField
 				value={date}
-				onChange={setDate}
+				onChange={changeDate}
 				dateOnly
 				allowNone={false}
 				aria-label="Reminder date"
 			/>
 			<div className="flex items-center gap-2">
-				<Select value={time} onValueChange={setTime}>
+				<Select value={time} onValueChange={changeTime}>
 					<SelectTrigger className="h-9 w-auto" aria-label="Reminder time">
 						<SelectValue />
 					</SelectTrigger>
@@ -91,13 +102,6 @@ export function TaskReminderField({ taskId }: { taskId: number }) {
 						))}
 					</SelectContent>
 				</Select>
-				<button
-					type="button"
-					onClick={save}
-					className="rounded-md border border-border px-3 py-1.5 text-foreground hover:bg-surface"
-				>
-					{existing ? "Update" : "Set"}
-				</button>
 				{existing ? (
 					<button
 						type="button"

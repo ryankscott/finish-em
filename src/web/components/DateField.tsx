@@ -2,7 +2,6 @@ import { addDays, addWeeks, format, isSameDay, parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useId, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import {
@@ -37,7 +36,7 @@ export function resolveDateOnly(raw: string): string | undefined {
 	return format(parseISO(parsed), "yyyy-MM-dd");
 }
 
-/** Keep date phrases and existing time components intact until the user saves. */
+/** Commits as soon as a date is picked; typed text commits on Enter. */
 export function DateField({
 	className,
 	id,
@@ -79,13 +78,13 @@ export function DateField({
 		}
 		setOpen(next);
 	};
-	const save = () => {
-		const resolved = resolveDateOnly(draft);
+	const commit = (text: string) => {
+		const resolved = resolveDateOnly(text);
 		if (resolved === undefined || (!resolved && !allowNone)) {
 			setError("Choose a date or enter something like tomorrow.");
 			return;
 		}
-		onChange(dateOnly || !resolved ? resolved : draft.trim());
+		onChange(dateOnly || !resolved ? resolved : text.trim());
 		setOpen(false);
 	};
 	const trigger = (
@@ -127,11 +126,7 @@ export function DateField({
 					<button
 						key={preset.label}
 						type="button"
-						onClick={() => {
-							setDraft(format(preset.date, "yyyy-MM-dd"));
-							setMonth(preset.date);
-							setError("");
-						}}
+						onClick={() => commit(format(preset.date, "yyyy-MM-dd"))}
 						aria-pressed={!!selected && isSameDay(selected, preset.date)}
 						className="min-h-11 md:min-h-9 rounded-xl border border-border bg-background px-1 text-xs aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent"
 					>
@@ -145,14 +140,11 @@ export function DateField({
 				month={month}
 				onMonthChange={setMonth}
 				onSelect={(date) => {
-					if (date) {
-						setDraft(format(date, "yyyy-MM-dd"));
-						setError("");
-					}
+					if (date) commit(format(date, "yyyy-MM-dd"));
 				}}
 			/>
 			<label htmlFor={inputId} className="text-xs text-muted">
-				Or type a date{!dateOnly && " and time"}
+				Or type a date{!dateOnly && " and time"}, then press Enter
 			</label>
 			<Input
 				id={inputId}
@@ -162,7 +154,7 @@ export function DateField({
 					if (e.key === "Enter") {
 						e.preventDefault();
 						e.stopPropagation();
-						save();
+						commit(draft);
 					}
 				}}
 				placeholder={
@@ -175,25 +167,15 @@ export function DateField({
 					{error}
 				</p>
 			)}
-			<div className="flex items-center justify-between gap-3">
-				{allowNone ? (
-					<button
-						type="button"
-						onClick={() => {
-							setDraft("");
-							setError("");
-						}}
-						className="min-h-11 md:min-h-9 px-1 text-xs text-muted"
-					>
-						Remove date
-					</button>
-				) : (
-					<span />
-				)}
-				<Button type="button" onClick={save}>
-					Save date
-				</Button>
-			</div>
+			{allowNone && (
+				<button
+					type="button"
+					onClick={() => commit("")}
+					className="min-h-11 md:min-h-9 self-start px-1 text-xs text-muted"
+				>
+					Remove date
+				</button>
+			)}
 		</div>
 	);
 	return isMobile ? (

@@ -1,6 +1,6 @@
 import { format, isValid, parseISO } from "date-fns";
 import { RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -290,10 +290,16 @@ export function RecurrenceSelector({
 		useState<RecurrenceConfig>(defaultConfig);
 	const [draftStart, setDraftStart] = useState(startDate || todayIso());
 
+	const opened = useRef<{ config: RecurrenceConfig; start: string } | null>(
+		null,
+	);
 	useEffect(() => {
 		if (open) {
-			setDraftConfig(rruleToConfig(value.rrule, value.preset));
-			setDraftStart(startDate || todayIso());
+			const config = rruleToConfig(value.rrule, value.preset);
+			const start = startDate || todayIso();
+			opened.current = { config, start };
+			setDraftConfig(config);
+			setDraftStart(start);
 		}
 	}, [open, value.rrule, value.preset, startDate]);
 
@@ -303,16 +309,16 @@ export function RecurrenceSelector({
 			? "No recurrence"
 			: configToSummary(committedConfig, startDate);
 
-	const handleSave = () => {
+	// Every change applies at once; the popover has no Save step.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only draft edits should apply, not prop updates.
+	useEffect(() => {
+		const initial = opened.current;
+		if (!open || !initial) return;
+		if (initial.config === draftConfig && initial.start === draftStart) return;
 		const rrule = configToRRule(draftConfig);
 		const preset = configToPreset(draftConfig);
 		onChange({ preset, rrule, startDate: draftStart });
-		setOpen(false);
-	};
-
-	const handleCancel = () => {
-		setOpen(false);
-	};
+	}, [draftConfig, draftStart]);
 
 	const toggleDay = (day: string) => {
 		setDraftConfig((c) => ({
@@ -520,12 +526,9 @@ export function RecurrenceSelector({
 				</p>
 
 				{/* Footer */}
-				<div className="flex justify-end gap-2">
-					<Button variant="outline" size="sm" onClick={handleCancel}>
-						Cancel
-					</Button>
-					<Button size="sm" onClick={handleSave}>
-						Save
+				<div className="flex justify-end">
+					<Button size="sm" onClick={() => setOpen(false)}>
+						Done
 					</Button>
 				</div>
 			</PopoverContent>
