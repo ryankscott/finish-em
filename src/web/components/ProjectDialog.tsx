@@ -99,18 +99,73 @@ export function ProjectDialog() {
 		}
 	};
 
+	// Edits to an existing project save on change, like the task editor.
+	const draft = { name, emoji, description, start, end, resources };
+	const latest = useRef({ editing, draft });
+	const savedDraft = useRef("");
+	useEffect(() => {
+		latest.current = { editing, draft };
+	});
+	const editingId = editing?.id;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: record the opened state once per project.
+	useEffect(() => {
+		if (!editing) return;
+		savedDraft.current = JSON.stringify({
+			name: editing.name,
+			emoji: editing.emoji ?? "",
+			description: editing.description ?? "",
+			start: formatDateField(editing.startAt ?? null),
+			end: formatDateField(editing.endAt ?? null),
+			resources: (editing.resources ?? []).map((r) => ({
+				label: r.label,
+				url: r.url,
+			})),
+		});
+	}, [editingId]);
+	const autosave = useCallback(() => {
+		const { editing: current, draft: next } = latest.current;
+		if (!current) return;
+		const serialized = JSON.stringify(next);
+		if (serialized === savedDraft.current) return;
+		const result = resolveProjectDraft(next, current);
+		if (result.error) {
+			setError(result.error);
+			return;
+		}
+		if (!result.input) return;
+		setError("");
+		savedDraft.current = serialized;
+		updateProject.mutate(
+			{ projectId: current.id, input: result.input },
+			{
+				onError: (err) => {
+					savedDraft.current = "";
+					setError(err.message);
+				},
+			},
+		);
+	}, [updateProject.mutate]);
+	const draftKey = JSON.stringify(draft);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: save whenever the draft changes.
+	useEffect(() => {
+		if (!editingId) return;
+		const timer = setTimeout(autosave, 600);
+		return () => clearTimeout(timer);
+	}, [draftKey]);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: flush when the dialog closes or switches project.
+	useEffect(() => () => autosave(), [editingId]);
+
 	useHotkeyScope(
 		{
 			escape: () => {
 				if (!confirmDelete) ui.closeProjectDialog();
 			},
-			"mod+enter": () => submit(),
+			"mod+enter": () => (editing ? ui.closeProjectDialog() : submit()),
 		},
 		{ enabled: state !== null, allowInInput: true },
 	);
 
 	const title = editing ? "Edit project" : "New project";
-	const saveLabel = editing ? "Save project" : "Create project";
 
 	const pending =
 		createProject.isPending ||
@@ -122,7 +177,8 @@ export function ProjectDialog() {
 			className="flex min-w-0 flex-col"
 			onSubmit={(e) => {
 				e.preventDefault();
-				submit();
+				if (editing) autosave();
+				else submit();
 			}}
 		>
 			<label htmlFor={`${id}-name`} className="mb-1.5 text-xs text-muted">
@@ -220,24 +276,35 @@ export function ProjectDialog() {
 				</Button>
 			) : (
 				<span className="text-xs text-muted">
-					{isMobile ? "" : "⌘↵ to save"}
+					{isMobile ? "" : "⌘↵ to create"}
 				</span>
 			)}
-			<div className="flex gap-2">
-				{!isMobile && (
+			{editing ? (
+				<output className="text-xs text-muted">
+					{updateProject.isPending ? "Saving…" : "Changes save automatically"}
+				</output>
+			) : (
+				<div className="flex gap-2">
+					{!isMobile && (
+						<Button
+							type="button"
+							variant="ghost"
+							disabled={pending}
+							onClick={() => ui.closeProjectDialog()}
+						>
+							Cancel
+						</Button>
+					)}
 					<Button
-						type="button"
-						variant="ghost"
+						type="submit"
+						form={formId}
 						disabled={pending}
-						onClick={() => ui.closeProjectDialog()}
+						className="px-3"
 					>
-						Cancel
+						{pending ? "Saving…" : "Create project"}
 					</Button>
-				)}
-				<Button type="submit" form={formId} disabled={pending} className="px-3">
-					{pending ? "Saving…" : saveLabel}
-				</Button>
-			</div>
+				</div>
+			)}
 		</div>
 	);
 	const focusName = (event: Event) => {
@@ -274,7 +341,7 @@ export function ProjectDialog() {
 								onClick={() => ui.closeProjectDialog()}
 								className="min-h-11 md:min-h-9 px-2 text-xs text-muted"
 							>
-								Cancel
+								{editing ? "Done" : "Cancel"}
 							</button>
 						</header>
 						<div
