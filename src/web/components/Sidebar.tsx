@@ -84,7 +84,7 @@ function NavLink({
 			aria-label={label}
 			aria-current={active ? "page" : undefined}
 			className={cn(
-				"relative flex items-center gap-2.5 rounded-xl text-[13px] md:text-[15px]",
+				"relative flex items-center gap-2.5 rounded-xl text-heading",
 				"px-3",
 				// The drawer is a touch surface with no hover state, so rows get
 				// a real tap target instead of the dense desktop row height.
@@ -182,7 +182,7 @@ function ProjectNavLink({
 				zIndex: isDragging ? 10 : undefined,
 			}}
 			className={cn(
-				"relative flex min-h-[52px] shrink-0 items-center gap-1 rounded-xl px-1 text-[13px] md:text-[15px]",
+				"relative flex min-h-[52px] shrink-0 items-center gap-1 rounded-xl px-1 text-heading",
 				active ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface",
 				isDragging && "bg-accent-soft shadow-md ring-1 ring-accent",
 			)}
@@ -444,7 +444,7 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 					) && !pathname.startsWith("/projects")
 				}
 			>
-				<summary className="flex list-none items-center gap-2 [&::-webkit-details-marker]:hidden min-h-11 md:min-h-9 cursor-pointer rounded-xl px-3 py-3 text-[13px] md:text-sm hover:bg-surface">
+				<summary className="flex list-none items-center gap-2 [&::-webkit-details-marker]:hidden min-h-11 md:min-h-9 cursor-pointer rounded-xl px-3 py-3 text-sm hover:bg-surface">
 					<ChevronRight className="size-3.5 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
 					More views
 				</summary>

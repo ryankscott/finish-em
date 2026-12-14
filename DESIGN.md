@@ -14,34 +14,41 @@ colors:
   p3-normal: "oklch(0.72 0.17 150)"
   p4-low: "oklch(0.68 0.12 250)"
 typography:
+  page:
+    fontFamily: '"DM Sans Variable", ui-sans-serif, system-ui, sans-serif'
+    fontSize: "28px"
+    fontWeight: 600
+    lineHeight: "1.2"
+  field:
+    fontFamily: '"DM Sans Variable", ui-sans-serif, system-ui, sans-serif'
+    fontSize: "21px"
+    fontWeight: 400
+    lineHeight: "1.4"
+  lead:
+    fontFamily: '"DM Sans Variable", ui-sans-serif, system-ui, sans-serif'
+    fontSize: "17px (19px desktop)"
+    fontWeight: 500
+    lineHeight: "1.375"
+  heading:
+    fontFamily: '"DM Sans Variable", ui-sans-serif, system-ui, sans-serif'
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: "1.4"
   body:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: '"DM Sans Variable", ui-sans-serif, system-ui, sans-serif'
     fontSize: "14px"
     fontWeight: 400
-    lineHeight: "normal"
-    letterSpacing: "normal"
+    lineHeight: "1.5"
   label:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif"
-    fontSize: "12px"
+    fontFamily: '"DM Sans Variable", ui-sans-serif, system-ui, sans-serif'
+    fontSize: "12px (13px desktop)"
     fontWeight: 400
-    lineHeight: "normal"
-  section-label:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif"
-    fontSize: "11px"
-    fontWeight: 600
-    lineHeight: "normal"
-    letterSpacing: "0.05em"
+    lineHeight: "1.5"
   micro:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: '"DM Sans Variable", ui-sans-serif, system-ui, sans-serif'
     fontSize: "10px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: "normal"
-  title:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif"
-    fontSize: "14px"
-    fontWeight: 600
-    lineHeight: "none"
-    letterSpacing: "-0.01em"
 rounded:
   sm: "4px"
   md: "6px"
@@ -128,19 +135,22 @@ system layered on top; there is no decorative brand color.
 
 ## Typography
 
-**Body Font:** `ui-sans-serif, system-ui, -apple-system, sans-serif` (the OS system font stack — no webfont load, matches native chrome on every platform this ships to: web, PWA, macOS wrapper).
-
-**Character:** One family, weight-differentiated. There is no display face — finish-em never needs a hero headline, so hierarchy comes from weight, size, and color (muted vs. foreground), not from a second typeface.
+**Font:** DM Sans Variable (`@fontsource-variable/dm-sans`, opsz axis with `font-optical-sizing: auto`), falling back to the system sans stack. One family, weight-differentiated.
 
 ### Hierarchy
-- **Title** (600, 14px, tight/-0.01em): dialog titles, page headers (e.g. "Today", project names in the sidebar).
-- **Body** (400, 14px, normal): task titles, row content, form fields — the base size for nearly everything, since this is a scanning interface, not a reading one.
-- **Label** (400, 12px): timestamps, counts, metadata chips (due date, project tag, priority label) riding along the right edge of a row.
-- **Section Label** (600, 11px, `0.05em` tracking, uppercase): the recurring group-header pattern (`text-[11px] font-semibold tracking-wide uppercase`) that titles a cluster of content — "Projects" and "Resources" headers, task-list date groupings, settings section titles, the goals-panel header. Documented explicitly because it's used identically in 8+ places; it's a real step, not drift.
-- **Micro** (400, 10px): the tightest tier — mobile bottom-nav captions and the emoji-picker's category dividers, where even Label (12px) doesn't fit the available space.
+Each step is a Tailwind token in `src/web/styles.css` (`@theme --text-*`). Use the token, never a literal `text-[Npx]`.
+- **Page** (`text-page`, 28px, 600, `tracking-tight`): the one `h1` per view, including Today.
+- **Field** (`text-field`, 21px): the title inputs in the task and project dialogs.
+- **Lead** (`text-lead`, 17px mobile, 19px desktop): the Now bar's focused task.
+- **Heading** (`text-heading`, 15px, 500): dialog section headers and sidebar nav rows.
+- **Body** (`text-sm`, 14px): task titles, rows, form fields.
+- **Label** (`text-xs`, 12px mobile, 13px desktop): row metadata, counts, dates, and uppercase section labels. This is the minimum size for content text.
+- **Micro** (`text-micro`, 10px): mobile bottom-nav captions only, where space is fixed and each caption sits under an icon.
 
 ### Named Rules
-**The Four Sizes, Not One Rule.** The type scale has exactly four steps — 14px (Title/Body), 12px (Label), 11px (Section Label), 10px (Micro) — each tied to a specific role, not to a free-floating "small/smaller" scale. Reach for weight, tracking, case, and color (`muted` vs `foreground`) to add emphasis within a step before ever introducing a fifth size.
+**Twelve Pixel Floor.** Content text is never smaller than `text-xs`. Only `text-micro` nav captions go below it. Muted text uses `text-muted` at full strength, never `text-muted/70`, so small text keeps AA contrast.
+
+**Register new sizes with cn().** `src/lib/utils.ts` tells tailwind-merge about each custom size. A new `--text-*` token must be added there too, or `cn()` reads it as a colour and drops it.
 
 ## Layout
 

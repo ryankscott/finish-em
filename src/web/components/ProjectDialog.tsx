@@ -191,7 +191,7 @@ export function ProjectDialog() {
 					value={name}
 					onChange={(e) => setName(e.target.value)}
 					placeholder="What are you working on?"
-					className="project-title-input h-auto min-h-11 md:min-h-9 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-1 text-[21px] leading-snug tracking-[-0.6px] shadow-none focus-visible:ring-0"
+					className="project-title-input h-auto min-h-11 md:min-h-9 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-1 text-field leading-snug tracking-[-0.6px] shadow-none focus-visible:ring-0"
 				/>
 				<div className="w-14 shrink-0">
 					<EmojiPicker value={emoji} onChange={setEmoji} />
@@ -369,7 +369,7 @@ export function ProjectDialog() {
 					onOpenAutoFocus={focusName}
 					className="flex max-h-[90dvh] w-[calc(100%-3rem)] max-w-[500px] flex-col gap-0 overflow-y-auto rounded-xl bg-surface-raised p-[26px]"
 				>
-					<DialogTitle className="mb-5 text-[15px] font-medium">
+					<DialogTitle className="mb-5 text-heading font-medium">
 						{title}
 					</DialogTitle>
 					{fields}
