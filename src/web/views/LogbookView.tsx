@@ -90,7 +90,7 @@ export function LogbookView() {
 				) : (
 					groups.map((group) => (
 						<div key={group.dayKey} className="flex flex-col gap-1">
-							<h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
+							<h2 className="text-xs font-semibold text-muted">
 								{formatDayLabel(group.dayKey, todayKey)}
 								<span className="ml-2 font-normal normal-case">
 									{group.tasks.length}

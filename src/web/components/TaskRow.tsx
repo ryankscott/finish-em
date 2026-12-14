@@ -31,13 +31,13 @@ import { InlineText } from "./InlineText";
 const elevatedPriority = {
 	1: {
 		label: "Urgent",
-		row: "before:bg-p1 from-p1/7 to-p1/7",
+		row: "bg-p1/7",
 		checkbox: "border-2 border-p1",
 		text: "text-p1",
 	},
 	2: {
 		label: "High",
-		row: "before:bg-p2 from-p2/7 to-p2/7",
+		row: "bg-p2/7",
 		checkbox: "border-2 border-p2",
 		text: "text-p2",
 	},
@@ -222,8 +222,6 @@ export function TaskRow({
 				"group flex min-h-[76px] items-start gap-1 border-b border-border py-3.5 pr-1",
 				editing && "rounded-lg bg-accent-soft",
 				swipeEnabled && "bg-background touch-pan-y",
-				priority &&
-					"relative bg-linear-to-r before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-[3px]",
 				priority?.row,
 			)}
 			style={{

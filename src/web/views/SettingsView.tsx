@@ -23,9 +23,7 @@ function Section({
 }) {
 	return (
 		<div className="flex flex-col gap-2 py-4">
-			<div className="text-xs font-semibold tracking-wide text-muted uppercase">
-				{title}
-			</div>
+			<div className="text-xs font-semibold text-muted">{title}</div>
 			{children}
 			<Separator />
 		</div>
@@ -127,6 +125,9 @@ export function SettingsView() {
 						<Label>Published ICS URL</Label>
 						<div className="flex items-center gap-2">
 							<Input
+								type="password"
+								autoComplete="off"
+								spellCheck={false}
 								value={icsUrl}
 								onChange={(e) => setIcsUrl(e.target.value)}
 								placeholder="https://outlook.office365.com/owa/calendar/.../calendar.ics"

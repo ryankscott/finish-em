@@ -1,7 +1,8 @@
-import { Plus, X } from "lucide-react";
+import { Check, Plus, RotateCcw, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import type { Task } from "@/server/types";
 import { formatDateField } from "../lib/date-field";
@@ -206,14 +207,16 @@ export function TaskEditDialog() {
 	);
 	const footer = (
 		<div className="flex items-center justify-between gap-3 pt-5">
-			<button
+			<Button
 				type="button"
+				variant="outline"
+				size="sm"
 				disabled={completeTask.isPending}
 				onClick={toggleComplete}
-				className="min-h-11 md:min-h-9 text-xs text-muted disabled:opacity-50"
 			>
+				{task?.status === "completed" ? <RotateCcw /> : <Check />}
 				{task?.status === "completed" ? "Reopen task" : "Mark complete"}
-			</button>
+			</Button>
 			<output className="text-xs text-muted">
 				{updateTask.isPending ? "Saving…" : "Changes save automatically"}
 			</output>

@@ -3,10 +3,10 @@ import { format, startOfDay } from "date-fns";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-
 import { Separator } from "@/components/ui/separator";
 import { isOverdueTask } from "@/lib/datetime";
 import { ensureScheme } from "@/lib/task-links";
+import { Kbd } from "../components/Kbd";
 
 import {
 	type LinkChoice,
@@ -102,6 +102,11 @@ export function TodayView() {
 		};
 	}, [committed, dueTasks, now]);
 
+	// The Now bar already shows a lone task; repeating it as the only row adds
+	// nothing.
+	const headline = focused ?? next;
+	const onlyHeadline = tasks.length === 1 && tasks[0].id === headline?.id;
+
 	return (
 		<div className="workspace-page">
 			<h1 className="mt-0 mb-2 text-page md:mt-2 font-semibold tracking-tight">
@@ -123,15 +128,18 @@ export function TodayView() {
 					<button
 						type="button"
 						onClick={() => ui.setPlanDayOpen(true)}
-						className="min-h-11 md:min-h-9 text-xs text-accent"
+						className="flex min-h-11 md:min-h-9 items-center gap-2 text-xs text-accent"
 					>
 						Plan day
+						<Kbd>P</Kbd>
 					</button>
 				</div>
 			}
 			<TaskListView
-				tasks={tasks}
-				emptyMessage="Nothing planned."
+				tasks={onlyHeadline ? [] : tasks}
+				emptyMessage={
+					onlyHeadline ? "Nothing else planned." : "Nothing planned."
+				}
 				sectionLabels={sectionLabels}
 				dimUnfocused={focused !== null}
 			/>

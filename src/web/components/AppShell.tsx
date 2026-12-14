@@ -37,6 +37,7 @@ import { ChangeWatcher } from "./ChangeWatcher";
 import { CloseDayDialog } from "./CloseDayDialog";
 import { CommandPalette } from "./CommandPalette";
 import { HelpDialog } from "./HelpDialog";
+import { Kbd } from "./Kbd";
 import { MissedRemindersBanner } from "./MissedReminders";
 import { MOBILE_NAV_PATHS, MobileNav } from "./MobileNav";
 import { PlanDayDialog } from "./PlanDayDialog";
@@ -46,17 +47,8 @@ import { ReminderWatcher } from "./ReminderWatcher";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { TaskEditDialog } from "./TaskEditDialog";
-import { WeeklyGoalsBanner } from "./WeeklyGoalsBanner";
 
-const VIEW_KEYS = [
-	"/today",
-	"/inbox",
-	"/planning",
-	"/overdue",
-	"/priority",
-	"/completed",
-	"/deleted",
-];
+const VIEW_KEYS = ["/today", "/inbox", "/planning", "/waiting", "/completed"];
 
 function ResizeHandle() {
 	const ui = useUi();
@@ -288,11 +280,16 @@ export function AppShell() {
 								>
 									<Plus className="size-4" />
 									New task
+									<Kbd className="border-accent-foreground/30 text-accent-foreground/70">
+										A
+									</Kbd>
 								</Button>
 							)}
 							<button
 								type="button"
 								aria-label="Search tasks"
+								aria-keyshortcuts="/"
+								title="Search (/)"
 								onClick={() => setSearchOpen(true)}
 								className="flex size-11 md:size-9 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface"
 							>
@@ -316,16 +313,18 @@ export function AppShell() {
 										<button
 											type="button"
 											onClick={() => ui.setPlanDayOpen(true)}
-											className="min-h-11 md:min-h-9 rounded-lg px-3 text-left text-sm hover:bg-surface"
+											className="flex min-h-11 md:min-h-9 items-center justify-between rounded-lg px-3 text-left text-sm hover:bg-surface"
 										>
 											Plan day
+											<Kbd>P</Kbd>
 										</button>
 										<button
 											type="button"
 											onClick={() => ui.setCloseDayOpen(true)}
-											className="min-h-11 md:min-h-9 rounded-lg px-3 text-left text-sm hover:bg-surface"
+											className="flex min-h-11 md:min-h-9 items-center justify-between rounded-lg px-3 text-left text-sm hover:bg-surface"
 										>
 											Close day
+											<Kbd>W</Kbd>
 										</button>
 										<button
 											type="button"
@@ -343,9 +342,10 @@ export function AppShell() {
 											<button
 												type="button"
 												onClick={() => ui.setHelpOpen(true)}
-												className="min-h-11 md:min-h-9 rounded-lg px-3 text-left text-sm hover:bg-surface"
+												className="flex min-h-11 md:min-h-9 items-center justify-between rounded-lg px-3 text-left text-sm hover:bg-surface"
 											>
 												Keyboard shortcuts
+												<Kbd>?</Kbd>
 											</button>
 										)}
 									</div>
@@ -354,11 +354,6 @@ export function AppShell() {
 						</>
 					)}
 				</header>
-				{!["/", "/today", "/planning"].includes(pathname) && (
-					<div className="workspace-page !pt-0 !pb-3">
-						<WeeklyGoalsBanner />
-					</div>
-				)}
 				<MissedRemindersBanner />
 				<div className="flex min-h-0 flex-1">
 					<main className="workspace-content flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain">

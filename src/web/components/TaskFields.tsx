@@ -34,6 +34,8 @@ export function TaskFields({
 	advancedContent,
 	afterNotes,
 	titleRef,
+	preview,
+	compact = false,
 }: {
 	value: TaskDraft;
 	onChange: (value: TaskDraft) => void;
@@ -42,10 +44,95 @@ export function TaskFields({
 	/** Shown under the notes, outside the collapsed advanced section. */
 	afterNotes?: ReactNode;
 	titleRef?: React.Ref<HTMLTextAreaElement>;
+	/** Shown directly under the title, e.g. what quick add parsed. */
+	preview?: ReactNode;
+	/** Quick add: keep notes, deadline and estimate behind "More". */
+	compact?: boolean;
 }) {
 	const id = useId();
 	const set = <K extends keyof TaskDraft>(key: K, next: TaskDraft[K]) =>
 		onChange({ ...value, [key]: next });
+	const notesField = (
+		<>
+			<label htmlFor={`${id}-notes`} className="mt-2 text-xs text-muted">
+				Notes
+			</label>
+			<Textarea
+				id={`${id}-notes`}
+				value={value.notes}
+				onChange={(e) => set("notes", e.target.value)}
+				rows={3}
+				placeholder="Add a little context…"
+				className="mt-2 min-h-[85px] rounded-xl border-border bg-background p-3 text-sm shadow-none"
+			/>
+		</>
+	);
+	const deadlineRow = (
+		<div className="task-fields-row">
+			<span className="flex items-center gap-2 text-xs text-muted">
+				<Flag className="size-3.5" />
+				Deadline
+			</span>
+			<DateField
+				value={value.due}
+				onChange={(v) => set("due", v)}
+				aria-label="Deadline"
+			/>
+		</div>
+	);
+	const estimateRow = (
+		<div className="task-fields-row">
+			<label
+				htmlFor={`${id}-estimate`}
+				className="flex items-center gap-2 text-xs text-muted"
+			>
+				<Hourglass className="size-3.5" />
+				Estimate
+			</label>
+			<div className="flex min-w-0 items-center">
+				<Input
+					id={`${id}-estimate`}
+					value={value.estimate}
+					onChange={(e) => set("estimate", e.target.value)}
+					placeholder="No estimate"
+					className="h-11 md:h-9 border-0 bg-transparent px-1 text-sm shadow-none"
+				/>
+				<Popover>
+					<PopoverTrigger asChild>
+						<button
+							type="button"
+							aria-label="Estimate suggestions"
+							className="flex size-11 md:size-9 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface"
+						>
+							<ChevronDown className="size-4" />
+						</button>
+					</PopoverTrigger>
+					<PopoverContent
+						align="end"
+						collisionPadding={12}
+						className="w-60 rounded-2xl p-3"
+					>
+						<p className="mb-2 text-xs text-muted">Quick estimates</p>
+						<div className="flex flex-wrap gap-2">
+							{[5, 10, 15, 30, 45, 60, 90].map((minutes) => (
+								<button
+									type="button"
+									key={minutes}
+									onClick={() => set("estimate", `${minutes}m`)}
+									className="min-h-11 md:min-h-9 rounded-xl bg-surface px-3 text-sm hover:bg-accent-soft"
+								>
+									{minutes}m
+								</button>
+							))}
+						</div>
+						<p className="mt-3 text-xs text-muted">
+							Or type your own duration in the field.
+						</p>
+					</PopoverContent>
+				</Popover>
+			</div>
+		</div>
+	);
 	return (
 		<div className="flex min-w-0 flex-col">
 			<label htmlFor={`${id}-title`} className="mb-2.5 text-xs text-muted">
@@ -60,17 +147,8 @@ export function TaskFields({
 				placeholder="What’s on your mind?"
 				className="task-title-input min-h-[70px] resize-none border-0 bg-transparent p-0 text-field leading-snug tracking-[-0.6px] shadow-none focus-visible:ring-0"
 			/>
-			<label htmlFor={`${id}-notes`} className="mt-2 text-xs text-muted">
-				Notes
-			</label>
-			<Textarea
-				id={`${id}-notes`}
-				value={value.notes}
-				onChange={(e) => set("notes", e.target.value)}
-				rows={3}
-				placeholder="Add a little context…"
-				className="mt-2 min-h-[85px] rounded-xl border-border bg-background p-3 text-sm shadow-none"
-			/>
+			{preview}
+			{!compact && notesField}
 			{afterNotes && <div className="mt-3">{afterNotes}</div>}
 			<div className="mt-5 border-t border-border">
 				<div className="task-fields-row">
@@ -114,17 +192,7 @@ export function TaskFields({
 						aria-label="Scheduled date"
 					/>
 				</div>
-				<div className="task-fields-row">
-					<span className="flex items-center gap-2 text-xs text-muted">
-						<Flag className="size-3.5" />
-						Deadline
-					</span>
-					<DateField
-						value={value.due}
-						onChange={(v) => set("due", v)}
-						aria-label="Deadline"
-					/>
-				</div>
+				{!compact && deadlineRow}
 				<div className="task-fields-row">
 					<label
 						htmlFor={`${id}-priority`}
@@ -158,64 +226,25 @@ export function TaskFields({
 						</SelectContent>
 					</Select>
 				</div>
-				<div className="task-fields-row">
-					<label
-						htmlFor={`${id}-estimate`}
-						className="flex items-center gap-2 text-xs text-muted"
-					>
-						<Hourglass className="size-3.5" />
-						Estimate
-					</label>
-					<div className="flex min-w-0 items-center">
-						<Input
-							id={`${id}-estimate`}
-							value={value.estimate}
-							onChange={(e) => set("estimate", e.target.value)}
-							placeholder="No estimate"
-							className="h-11 md:h-9 border-0 bg-transparent px-1 text-sm shadow-none"
-						/>
-						<Popover>
-							<PopoverTrigger asChild>
-								<button
-									type="button"
-									aria-label="Estimate suggestions"
-									className="flex size-11 md:size-9 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface"
-								>
-									<ChevronDown className="size-4" />
-								</button>
-							</PopoverTrigger>
-							<PopoverContent
-								align="end"
-								collisionPadding={12}
-								className="w-60 rounded-2xl p-3"
-							>
-								<p className="mb-2 text-xs text-muted">Quick estimates</p>
-								<div className="flex flex-wrap gap-2">
-									{[5, 10, 15, 30, 45, 60, 90].map((minutes) => (
-										<button
-											type="button"
-											key={minutes}
-											onClick={() => set("estimate", `${minutes}m`)}
-											className="min-h-11 md:min-h-9 rounded-xl bg-surface px-3 text-sm hover:bg-accent-soft"
-										>
-											{minutes}m
-										</button>
-									))}
-								</div>
-								<p className="mt-3 text-xs text-muted">
-									Or type your own duration in the field.
-								</p>
-							</PopoverContent>
-						</Popover>
-					</div>
-				</div>
+				{!compact && deadlineRow}
 			</div>
 			<details className="group mt-4 text-sm">
 				<summary className="flex list-none items-center gap-2 [&::-webkit-details-marker]:hidden min-h-11 md:min-h-9 cursor-pointer py-3 text-xs text-muted">
 					<ChevronRight className="size-3.5 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
-					Repeat, reminders & more
+					{compact
+						? "Notes, deadline, repeat & more"
+						: "Repeat, reminders & more"}
 				</summary>
 				<div className="flex flex-col gap-4 pb-3">
+					{compact && (
+						<div className="flex flex-col">
+							{notesField}
+							<div className="mt-3 border-t border-border">
+								{deadlineRow}
+								{estimateRow}
+							</div>
+						</div>
+					)}
 					<div className="flex flex-col gap-2">
 						<span className="text-xs text-muted">Repeat</span>
 						<RecurrenceSelector
