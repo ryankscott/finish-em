@@ -25,6 +25,9 @@ export const keys = {
 	// Nested under "tasks" so the blanket invalidate in useInvalidateTasks picks
 	// it up without any extra wiring.
 	dayLog: (day: string) => ["tasks", "day-log", day] as const,
+	people: ["people"] as const,
+	// Under "tasks" too: a task update that logs a handoff refreshes the log.
+	checkins: (taskId: number) => ["tasks", "checkins", taskId] as const,
 };
 
 export function useSettings() {
@@ -453,4 +456,36 @@ export function useSettingsMutations() {
 		onSettled: () => queryClient.invalidateQueries({ queryKey: keys.settings }),
 	});
 	return { updateSettings };
+}
+
+export function usePeople() {
+	return useQuery({ queryKey: keys.people, queryFn: () => api.listPeople() });
+}
+
+export function useCheckins(taskId: number) {
+	return useQuery({
+		queryKey: keys.checkins(taskId),
+		queryFn: () => api.listCheckins(taskId),
+	});
+}
+
+export function usePeopleMutations() {
+	const queryClient = useQueryClient();
+	const createPerson = useMutation({
+		mutationFn: (input: Parameters<typeof api.createPerson>[0]) =>
+			api.createPerson(input),
+		onSettled: () => queryClient.invalidateQueries({ queryKey: keys.people }),
+	});
+	const addCheckin = useMutation({
+		mutationFn: ({
+			taskId,
+			input,
+		}: {
+			taskId: number;
+			input: Parameters<typeof api.addCheckin>[1];
+		}) => api.addCheckin(taskId, input),
+		onSettled: (_r, _e, { taskId }) =>
+			queryClient.invalidateQueries({ queryKey: keys.checkins(taskId) }),
+	});
+	return { createPerson, addCheckin };
 }
