@@ -280,7 +280,7 @@ export function DelegatePanel({ task: opened }: { task: Task }) {
 				value={prompt}
 				onChange={(e) => setPrompt(e.target.value)}
 				rows={9}
-				className="font-mono text-[11px] leading-relaxed"
+				className="font-mono text-xs leading-relaxed"
 			/>
 			<div className="flex justify-end gap-2">
 				<Button

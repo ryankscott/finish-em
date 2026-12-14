@@ -33,7 +33,7 @@ export function ViewTitle({
 	return (
 		<div className="workspace-page !pb-3">
 			<div className="flex items-baseline gap-2 pt-1 pb-3">
-				<h1 className="text-[28px] font-semibold tracking-tight">{title}</h1>
+				<h1 className="text-page font-semibold tracking-tight">{title}</h1>
 				{count !== undefined ? (
 					<span className="text-xs text-muted">{count}</span>
 				) : null}
@@ -104,10 +104,10 @@ export function TodayView() {
 
 	return (
 		<div className="workspace-page">
-			<p className="hidden text-[11px] md:text-xs uppercase tracking-[1.1px] text-muted md:block">
+			<p className="hidden text-xs uppercase tracking-[1.1px] text-muted md:block">
 				{format(now, "EEEE, d MMMM")}
 			</p>
-			<h1 className="mt-0 mb-2 text-[34px] md:mt-2 leading-tight font-semibold tracking-[-1.3px]">
+			<h1 className="mt-0 mb-2 text-page md:mt-2 font-semibold tracking-tight">
 				Today
 			</h1>
 			<p className="text-xs text-muted">

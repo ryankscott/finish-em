@@ -4,6 +4,18 @@
 @source "../web/components";
 
 @theme {
+	/* Type ramp. Roles, not sizes: micro (nav captions), xs (label/meta),
+	   sm (body), heading (dialog sections, nav), lead (focus line),
+	   field (title inputs), page (view titles). */
+	--text-micro: 0.625rem;
+	--text-heading: 0.9375rem;
+	--text-heading--line-height: 1.4;
+	--text-lead: 1.0625rem;
+	--text-lead--line-height: 1.375;
+	--text-field: 1.3125rem;
+	--text-field--line-height: 1.4;
+	--text-page: 1.75rem;
+	--text-page--line-height: 1.2;
 	--color-background: #191e25;
 	--color-surface: #202630;
 	--color-surface-raised: #242c37;
@@ -153,13 +165,14 @@ body {
 body[data-sidebar-resizing] .desktop-sidebar { transition: none; }
 @media (max-width: 767px) { .workspace-content { padding-inline: 21px; } }
 
-.project-title-input, .task-title-input { font-size: 21px; line-height: 1.4; }
+.project-title-input, .task-title-input { font-size: var(--text-field); line-height: var(--text-field--line-height); }
 
 /* Secondary desktop text stays readable without enlarging headings or mobile UI. */
 @media (min-width: 768px) {
     :root {
         --text-xs: 0.8125rem;
         --text-xs--line-height: 1.5;
+        --text-lead: 1.1875rem;
     }
 }
 

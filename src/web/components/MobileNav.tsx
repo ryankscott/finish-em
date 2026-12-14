@@ -26,7 +26,7 @@ function NavButton({
 }) {
 	// 44px is Apple's minimum comfortable touch target; the icons alone are 20px.
 	const className = cn(
-		"flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 text-[10px]",
+		"flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 text-micro",
 		active ? "text-accent" : "text-muted",
 	);
 

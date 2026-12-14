@@ -270,7 +270,7 @@ export function TaskEditDialog() {
 			aria-labelledby={headingId}
 		>
 			<header className="flex shrink-0 items-center justify-between gap-3 px-6 pt-5 pb-4">
-				<h2 id={headingId} className="text-[15px] font-medium tracking-tight">
+				<h2 id={headingId} className="text-heading font-medium tracking-tight">
 					Task details
 				</h2>
 				<button

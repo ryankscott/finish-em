@@ -58,7 +58,7 @@ export function TaskFields({
 				onChange={(e) => set("title", e.target.value)}
 				rows={2}
 				placeholder="What’s on your mind?"
-				className="task-title-input min-h-[70px] resize-none border-0 bg-transparent p-0 text-[21px] leading-snug tracking-[-0.6px] shadow-none focus-visible:ring-0"
+				className="task-title-input min-h-[70px] resize-none border-0 bg-transparent p-0 text-field leading-snug tracking-[-0.6px] shadow-none focus-visible:ring-0"
 			/>
 			<label htmlFor={`${id}-notes`} className="mt-2 text-xs text-muted">
 				Notes

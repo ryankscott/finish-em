@@ -126,7 +126,7 @@ export function QuickAdd() {
 	);
 	const footer = (
 		<div className="flex items-center justify-between gap-3 pt-5">
-			<span className="text-[11px] md:text-xs text-muted">
+			<span className="text-xs text-muted">
 				{draft.scheduled ? "Added to your plan" : "Unscheduled"}
 			</span>
 			<Button type="submit" form={formId} disabled={createTask.isPending}>
@@ -189,7 +189,7 @@ export function QuickAdd() {
 				}}
 				className="flex max-h-[90dvh] w-[calc(100%-3rem)] max-w-[500px] flex-col gap-0 overflow-y-auto rounded-[22px] bg-surface-raised p-[26px]"
 			>
-				<DialogTitle className="mb-6 text-[15px] font-medium">
+				<DialogTitle className="mb-6 text-heading font-medium">
 					New task
 				</DialogTitle>
 				{fields}
