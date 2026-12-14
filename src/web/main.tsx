@@ -31,6 +31,7 @@ import {
 	SomedayView,
 	TodayView,
 } from "./views/SimpleViews";
+import { WaitingOnView } from "./views/WaitingOnView";
 import "@fontsource-variable/dm-sans/opsz.css";
 import "./styles.css";
 import { startTitlebarSync } from "./lib/titlebar";
@@ -88,6 +89,11 @@ const routes = [
 		getParentRoute: () => rootRoute,
 		path: "/calendar",
 		component: CalendarView,
+	}),
+	createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/waiting",
+		component: WaitingOnView,
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,

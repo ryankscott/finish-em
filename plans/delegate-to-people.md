@@ -58,7 +58,7 @@ New migration `0008_people_delegation.sql`:
 
 1. Migration, repos, API, tests. About half a day. **Done.**
 2. Delegate dialog and task detail timeline. About half a day. **Done.**
-3. Waiting on view with the three sections. About 3 hours.
+3. Waiting on view with the three sections. About 3 hours. **Done.**
 4. Nudge drafts (Slack and email text), reminders, MCP tools. About 3 hours.
 
 ## Out of scope for v1
