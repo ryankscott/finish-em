@@ -218,7 +218,7 @@ export function DayGrid({
 						return (
 							<div
 								key={block.key}
-								className="absolute cursor-default overflow-hidden rounded-r border-l-2 border-accent bg-accent/10 px-2 py-0.5 text-xs"
+								className="absolute cursor-default overflow-hidden rounded-md bg-accent/10 ring-1 ring-inset ring-accent/25 px-2 py-0.5 text-xs"
 								style={blockStyle(block)}
 								title={event ? formatTimeRange(event) : undefined}
 							>

@@ -104,13 +104,13 @@ export function TodayView() {
 
 	return (
 		<div className="workspace-page">
-			<p className="hidden text-xs uppercase tracking-[1.1px] text-muted md:block">
-				{format(now, "EEEE, d MMMM")}
-			</p>
 			<h1 className="mt-0 mb-2 text-page md:mt-2 font-semibold tracking-tight">
 				Today
 			</h1>
 			<p className="text-xs text-muted">
+				<span className="hidden md:inline">
+					{format(now, "EEEE, d MMMM")} ·{" "}
+				</span>
 				{tasks.length} {tasks.length === 1 ? "task" : "tasks"} planned
 			</p>
 			<div className="mt-5">

@@ -1,4 +1,4 @@
-import { Check, Pause, Play, Sparkles } from "lucide-react";
+import { Check, Pause, Play } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -27,16 +27,16 @@ export function NowBar({
 			aria-label={focused ? "In focus" : "Next up"}
 			className="mt-4 mb-3 rounded-2xl bg-accent-soft p-4"
 		>
-			<div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[1.4px] text-accent">
-				<Sparkles className="size-3.5" />
-				{focused ? "In focus" : "Next up"}
-			</div>
-			<h2 className="mt-2 mb-2 text-lead leading-snug font-medium tracking-[-0.5px]">
+			<h2 className="mb-2 text-lead leading-snug font-medium tracking-[-0.5px]">
 				{toDisplayString(task.title)}
 			</h2>
 			<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
 				<div className="min-w-0 text-xs text-muted">
 					<p>
+						<span className="font-medium text-accent">
+							{focused ? "In focus" : "Next up"}
+						</span>
+						{" · "}
 						{project?.name ?? ""}
 						{project ? " · " : ""}
 						{formatMinutes(taskEstimate(task))}
