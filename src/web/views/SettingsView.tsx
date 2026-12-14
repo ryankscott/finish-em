@@ -190,8 +190,7 @@ export function SettingsView() {
 						/>
 						<span className="text-xs text-muted">
 							The capacity Plan day measures against, before meetings are
-							subtracted. Six hours of real focus beats eight hours at a desk.
-							Stored on this device only.
+							subtracted. Stored on this device only.
 						</span>
 					</div>
 				</Section>

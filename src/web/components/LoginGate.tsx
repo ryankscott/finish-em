@@ -67,7 +67,6 @@ export function LoginGate({ children }: { children: React.ReactNode }) {
 			>
 				<div className="flex flex-col gap-1">
 					<h1 className="font-medium text-lg">Your workspace</h1>
-					<p className="text-muted text-sm">Enter your password to continue.</p>
 				</div>
 
 				<div className="relative">

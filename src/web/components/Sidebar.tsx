@@ -283,7 +283,7 @@ function ProjectNavLink({
 				open={confirmOpen}
 				onOpenChange={setConfirmOpen}
 				title="Delete project"
-				description={`Delete project “${project.name}”? Its tasks are moved to Inbox.`}
+				description={`Delete project “${project.name}”? Its tasks move to Inbox.`}
 				onConfirm={() =>
 					deleteProject.mutate(project.id, {
 						onSuccess: () => {

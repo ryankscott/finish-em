@@ -155,10 +155,7 @@ export function PlanDayDialog() {
 			<DialogContent className="max-w-xl">
 				<DialogHeader>
 					<DialogTitle>Plan {format(now, "EEEE d MMMM")}</DialogTitle>
-					<DialogDescription>
-						Pick what you are actually doing today, in the order you will do it.
-						Everything you leave out stays where it is.
-					</DialogDescription>
+					<DialogDescription>Pick today's tasks, in order.</DialogDescription>
 				</DialogHeader>
 
 				<div className="rounded-md border border-border px-3 py-2">
