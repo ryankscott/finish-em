@@ -1,4 +1,4 @@
-import { Check, Sparkles, Undo2 } from "lucide-react";
+import { Check, Sparkles, Undo2, UserRound } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import {
 } from "../lib/delegate";
 import { useProjects, useTaskMutations, useTasks } from "../lib/queries";
 import { useUi } from "../state/ui";
+import { PersonDelegateForm, PersonDelegation } from "./PersonDelegatePanel";
 
 const AGENT_KEY = "finish-em:delegate-agent";
 
@@ -68,6 +69,7 @@ export function DelegatePanel({ task: opened }: { task: Task }) {
 	const { updateTask, completeTask } = useTaskMutations();
 	const ui = useUi();
 	const [open, setOpen] = useState(false);
+	const [personOpen, setPersonOpen] = useState(false);
 	const [agent, setAgent] = useState<DelegateAgent>(
 		task.delegateAgent ?? readAgent(),
 	);
@@ -81,6 +83,7 @@ export function DelegatePanel({ task: opened }: { task: Task }) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: reset only when switching tasks, not on every refetch.
 	useEffect(() => {
 		setOpen(false);
+		setPersonOpen(false);
 		setReply("");
 		setAgent(task.delegateAgent ?? readAgent());
 	}, [task.id]);
@@ -114,6 +117,14 @@ export function DelegatePanel({ task: opened }: { task: Task }) {
 
 	const sectionClass =
 		"flex flex-col gap-3 rounded-xl border border-border bg-surface p-3";
+
+	if (task.delegateStatus && task.delegatePersonId)
+		return <PersonDelegation task={task} />;
+
+	if (personOpen)
+		return (
+			<PersonDelegateForm task={task} onClose={() => setPersonOpen(false)} />
+		);
 
 	if (task.delegateStatus && task.delegateAgent) {
 		const label = delegateTarget(task.delegateAgent).label;
@@ -215,17 +226,27 @@ export function DelegatePanel({ task: opened }: { task: Task }) {
 
 	if (!open)
 		return (
-			<button
-				type="button"
-				onClick={() => {
-					setPrompt(basePrompt());
-					setOpen(true);
-				}}
-				className="flex min-h-11 md:min-h-9 items-center gap-2 text-xs text-muted"
-			>
-				<Sparkles className="size-4" />
-				Delegate to an agent
-			</button>
+			<div className="flex flex-wrap gap-x-4">
+				<button
+					type="button"
+					onClick={() => {
+						setPrompt(basePrompt());
+						setOpen(true);
+					}}
+					className="flex min-h-11 md:min-h-9 items-center gap-2 text-xs text-muted"
+				>
+					<Sparkles className="size-4" />
+					Delegate to an agent
+				</button>
+				<button
+					type="button"
+					onClick={() => setPersonOpen(true)}
+					className="flex min-h-11 md:min-h-9 items-center gap-2 text-xs text-muted"
+				>
+					<UserRound className="size-4" />
+					Delegate to a person
+				</button>
+			</div>
 		);
 
 	const target = delegateTarget(agent);

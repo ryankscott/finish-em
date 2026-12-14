@@ -19,7 +19,8 @@ import type { Project, Task } from "@/server/types";
 import { cn } from "../lib/cn";
 import { formatMinutes, taskEstimate } from "../lib/day-plan";
 import { delegateTarget } from "../lib/delegate";
-import { useAllReminders, useTaskMutations } from "../lib/queries";
+import { isFollowUpDue } from "../lib/people-delegation";
+import { useAllReminders, usePeople, useTaskMutations } from "../lib/queries";
 import { reminderTime } from "../lib/reminders";
 import { useUndo } from "../lib/undo";
 import { useIsMobile } from "../lib/use-is-mobile";
@@ -311,6 +312,9 @@ export function TaskRow({
 					</button>
 				</div>
 				<div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] md:text-xs text-muted">
+					{task.delegateStatus && task.delegatePersonId && (
+						<PersonBadge task={task} />
+					)}
 					{task.delegateStatus && task.delegateAgent && (
 						<span
 							className={cn(
@@ -437,5 +441,30 @@ export function TaskRow({
 			</div>
 			{row}
 		</div>
+	);
+}
+
+function PersonBadge({ task }: { task: Task }) {
+	const { data: people = [] } = usePeople();
+	const name = people.find((p) => p.id === task.delegatePersonId)?.name;
+	const review = task.delegateStatus === "review";
+	const late = isFollowUpDue(task, new Date());
+	return (
+		<span
+			className={cn(
+				"rounded-full px-1.5 font-medium",
+				review
+					? "bg-accent-soft text-accent"
+					: late
+						? "bg-destructive/10 text-destructive"
+						: "bg-surface text-foreground",
+			)}
+		>
+			{review
+				? "Needs review"
+				: late
+					? `Nudge ${name ?? ""}`.trim()
+					: `With ${name ?? "someone"}`}
+		</span>
 	);
 }
