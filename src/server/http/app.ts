@@ -28,6 +28,7 @@ import {
 	fetchAndSyncCalendar,
 	listCalendarEvents,
 } from "@/server/services/calendar";
+import { followUpRemindAt } from "@/server/services/follow-up";
 import {
 	clearedSessionCookie,
 	createAuthMiddleware,
@@ -443,12 +444,24 @@ export function createApp({ resolveDb, getSecret, getVapid }: AppOptions) {
 		}),
 		async (c) => {
 			const { id } = c.req.valid("param");
-			const task = await taskRepo.updateTask(
-				c.get("db"),
-				id,
-				c.req.valid("json"),
-			);
+			const db = c.get("db");
+			const input = c.req.valid("json");
+			const before = await taskRepo.getTask(db, id);
+			const task = await taskRepo.updateTask(db, id, input);
 			if (!task) throw new NotFoundError(`Task ${id} not found`);
+			// A new follow-up date on a delegated task becomes the task's reminder,
+			// so push notifications cover follow-ups with no extra code path.
+			if (
+				input.followUpAt &&
+				task.delegateStatus === "delegated" &&
+				task.followUpAt !== before?.followUpAt
+			) {
+				const { timezone } = await settingsRepo.getSettings(db);
+				await reminderRepo.createReminder(db, {
+					taskId: id,
+					remindAt: followUpRemindAt(input.followUpAt, timezone),
+				});
+			}
 			return c.json(task, 200);
 		},
 	);
