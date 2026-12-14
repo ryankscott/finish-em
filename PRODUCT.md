@@ -43,7 +43,7 @@ surface should earn its density, not decorate it.
   decorative motion or affordance.
 - Density with legibility: pack information tightly (Linear-style) without
   sacrificing scan-ability or contrast.
-- Restraint by default: the existing shadcn zinc dark/light system and
+- Restraint by default: the existing blue-slate dark/light tokens and
   priority accent colors are the palette; new UI should extend it, not
   introduce new brand colors.
 - One user, cross-surface consistency: web, PWA, macOS wrapper, and Raycast
