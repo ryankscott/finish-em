@@ -228,8 +228,16 @@ export const taskQuerySchema = z
 		scheduledFrom: z.string().optional(),
 		scheduledTo: z.string().optional(),
 		unplanned: queryBoolean.optional(),
+		delegateStatus: z.enum(["delegated", "review", "any"]).optional(),
 	})
 	.openapi("TaskQuery");
+
+export const delegateResultSchema = z
+	.object({
+		result: z.string().min(1),
+		agent: delegateAgentSchema.optional(),
+	})
+	.openapi("DelegateResult");
 
 export const planDaySchema = z
 	.object({

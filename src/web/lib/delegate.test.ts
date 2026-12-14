@@ -30,8 +30,8 @@ describe("buildDelegatePrompt", () => {
 		expect(prompt).toContain("Due: 2026-11-02");
 		expect(prompt).toContain("Notes:\nAbout 50k rows.");
 		expect(prompt).toContain("- [x] Read D1 docs\n- [ ] Read Turso docs");
-		expect(prompt).toContain("call update_task for task 42");
-		expect(prompt).toContain('set delegateStatus to "review"');
+		expect(prompt).toContain("call submit_delegated_result for task 42");
+		expect(prompt).toContain("moves the task to review");
 	});
 
 	test("leaves out empty sections", () => {

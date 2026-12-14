@@ -134,4 +134,39 @@ describe("mcp endpoint", () => {
 		const bad = await call("complete_task", { id: 999999 });
 		expect(bad.isError).toBe(true);
 	});
+	it("delegates a task and reports back through tools/call", async () => {
+		const call = async (name: string, args: unknown) => {
+			const res = await rpc(SECRET, {
+				jsonrpc: "2.0",
+				id: 1,
+				method: "tools/call",
+				params: { name, arguments: args },
+			});
+			const json = await res?.json();
+			return JSON.parse(json.result.content[0].text);
+		};
+		const projects = await call("list_projects", {});
+		const inbox = projects.find((p: { isInbox: boolean }) => p.isInbox);
+		const task = await call("create_task", {
+			projectId: inbox.id,
+			title: "Research pricing",
+			notes: "Keep me",
+		});
+		await call("create_task", { projectId: inbox.id, title: "Mine" });
+
+		await call("delegate_task", { id: task.id, agent: "claude-code" });
+		const delegated = await call("list_tasks", { delegateStatus: "any" });
+		expect(delegated.map((t: { id: number }) => t.id)).toEqual([task.id]);
+
+		const done = await call("submit_delegated_result", {
+			id: task.id,
+			result: "Compared three plans.",
+		});
+		expect(done.delegateStatus).toBe("review");
+		expect(done.notes).toBe(
+			"Keep me\n\nResult from Claude Code:\nCompared three plans.",
+		);
+		const review = await call("list_tasks", { delegateStatus: "review" });
+		expect(review).toHaveLength(1);
+	});
 });

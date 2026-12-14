@@ -96,21 +96,9 @@ export function buildDelegatePrompt({
 		);
 	lines.push(
 		"",
-		`This is finish-em task #${task.id}. If you have the finish-em tools, call update_task for task ${task.id} when you finish: keep the existing notes, append a short "Result" section that says what you did and links to anything you made, and set delegateStatus to "review". Do not complete the task; I review it first. If you do not have the finish-em tools, end with a short summary I can paste into the task.`,
+		`This is finish-em task #${task.id}. If you have the finish-em tools, call submit_delegated_result for task ${task.id} when you finish, with a short result that says what you did and links to anything you made. It keeps the existing notes and moves the task to review. Do not complete the task; I review it first. If you do not have the finish-em tools, end with a short summary I can paste into the task.`,
 	);
 	return lines.join("\n");
 }
 
-/** Notes with a pasted result appended, for agents that cannot call the API. */
-export function appendResult(
-	notes: string,
-	agent: DelegateAgent,
-	result: string,
-): string {
-	const body = result.trim();
-	if (!body) return notes;
-	const heading = `Result from ${delegateTarget(agent).label}:`;
-	return notes.trim()
-		? `${notes.trimEnd()}\n\n${heading}\n${body}`
-		: `${heading}\n${body}`;
-}
+export { appendResult } from "../../lib/delegate-result";

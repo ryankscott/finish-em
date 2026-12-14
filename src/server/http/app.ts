@@ -11,7 +11,7 @@ import { swaggerUI } from "@hono/swagger-ui";
 import type { z } from "@hono/zod-openapi";
 import { createRoute, OpenAPIHono, type RouteConfig } from "@hono/zod-openapi";
 import type { Context } from "hono";
-
+import { appendResult } from "@/lib/delegate-result";
 import type { Db } from "@/server/db/types";
 import { sendWebPush, type VapidConfig } from "@/server/push/web-push";
 import { bumpVersion, getVersion } from "@/server/repos/change-version";
@@ -42,6 +42,7 @@ import {
 	completionLogSchema,
 	dayLogSchema,
 	dayParamSchema,
+	delegateResultSchema,
 	emptySchema,
 	errorSchema,
 	goalCreateSchema,
@@ -443,6 +444,34 @@ export function createApp({ resolveDb, getSecret, getVapid }: AppOptions) {
 			);
 			if (!task) throw new NotFoundError(`Task ${id} not found`);
 			return c.json(task, 200);
+		},
+	);
+
+	app.openapi(
+		createRoute({
+			method: "post",
+			path: "/api/tasks/{id}/delegate-result",
+			request: {
+				params: idParamSchema,
+				body: {
+					content: { "application/json": { schema: delegateResultSchema } },
+				},
+			},
+			responses: jsonResponse(taskSchema, "Task moved to review"),
+		}),
+		async (c) => {
+			const { id } = c.req.valid("param");
+			const { result, agent } = c.req.valid("json");
+			const db = c.get("db");
+			const existing = await taskRepo.getTask(db, id);
+			if (!existing) throw new NotFoundError(`Task ${id} not found`);
+			const from = agent ?? existing.delegateAgent ?? "claude";
+			const task = await taskRepo.updateTask(db, id, {
+				notes: appendResult(existing.notes, from, result),
+				delegateStatus: "review",
+				delegateAgent: from,
+			});
+			return c.json(task as NonNullable<typeof task>, 200);
 		},
 	);
 
