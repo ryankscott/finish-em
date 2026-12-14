@@ -235,7 +235,7 @@ export function PersonDelegation({ task }: { task: Task }) {
 			</p>
 
 			{checkins.length > 0 && (
-				<ol className="flex flex-col gap-2 border-l-2 border-border pl-3">
+				<ol className="flex flex-col gap-2 border-l border-border pl-3">
 					{checkins
 						.slice()
 						.reverse()
