@@ -95,6 +95,8 @@ const TASK_QUERY_KEYS = [
 	"unplanned",
 	"rootsOnly",
 	"delegateStatus",
+	"delegatePersonId",
+	"followUpBy",
 	"parentTaskId",
 ];
 
@@ -123,7 +125,7 @@ export const TOOLS: Tool[] = [
 	{
 		name: "list_tasks",
 		description:
-			"List tasks. Filter by project, status (open or completed), due window (from/to), priority and more. delegateStatus lists tasks handed to an AI agent: delegated (agent is working), review (agent reported back, Ryan has not checked), or any.",
+			"List tasks. Filter by project, status (open or completed), due window (from/to), priority and more. delegateStatus lists tasks handed to a person or an AI agent: delegated (they are working), review (they report it done, Ryan has not checked), or any. Tasks have delegatePersonId or delegateAgent to say who.",
 		inputSchema: obj({
 			projectId: id,
 			status: { type: "string", enum: ["open", "completed"] },
@@ -138,6 +140,15 @@ export const TOOLS: Tool[] = [
 			unplanned: { type: "boolean" },
 			rootsOnly: { type: "boolean" },
 			delegateStatus: { type: "string", enum: ["delegated", "review", "any"] },
+			delegatePersonId: {
+				type: "integer",
+				description: "Only tasks delegated to this person (see list_people).",
+			},
+			followUpBy: {
+				...date,
+				description:
+					"Only delegated tasks whose follow-up date is on or before this date. Use today to get who to nudge.",
+			},
 			parentTaskId: { type: "integer" },
 		}),
 		run: (a, api) => api("GET", `/api/tasks${query(a, TASK_QUERY_KEYS)}`),
@@ -162,6 +173,8 @@ export const TOOLS: Tool[] = [
 					enum: ["delegated", "review", null],
 				},
 				delegateAgent: { ...agentField, type: ["string", "null"] },
+				delegatePersonId: { type: ["integer", "null"] },
+				followUpAt: { ...date, type: ["string", "null"] },
 				...taskFields,
 			},
 			["id"],
@@ -196,6 +209,59 @@ export const TOOLS: Tool[] = [
 		),
 		run: (a, api) =>
 			api("POST", `/api/tasks/${a.id}/delegate-result`, pick(a, ["id"])),
+	},
+	{
+		name: "list_people",
+		description: "List the people Ryan delegates tasks to.",
+		inputSchema: obj({}),
+		run: (_a, api) => api("GET", "/api/people"),
+	},
+	{
+		name: "delegate_to_person",
+		description:
+			"Hand a task to a person. Give personName (an existing person is reused, a new name is added) and optionally followUpAt (a date to check in; it also sets a 9am reminder). The task stays Ryan's: he confirms it is done.",
+		inputSchema: obj(
+			{
+				id,
+				personName: { type: "string" },
+				followUpAt: date,
+			},
+			["id", "personName"],
+		),
+		run: async (a, api) => {
+			const person = await api("POST", "/api/people", { name: a.personName });
+			if (!person.ok) return person;
+			return api("PATCH", `/api/tasks/${a.id}`, {
+				delegatePersonId: (person.body as { id: number }).id,
+				delegateStatus: "delegated",
+				...(a.followUpAt ? { followUpAt: a.followUpAt } : {}),
+			});
+		},
+	},
+	{
+		name: "list_checkins",
+		description:
+			"The dated log of a delegated task: handoff, nudges, updates, review. Oldest first.",
+		inputSchema: obj({ id }, ["id"]),
+		run: (a, api) => api("GET", `/api/tasks/${a.id}/checkins`),
+	},
+	{
+		name: "log_checkin",
+		description:
+			"Add to a delegated task's log. kind: nudge (Ryan asked for an update), update (news from the person), review, handoff. To move the task to review, also call update_task with delegateStatus review.",
+		inputSchema: obj(
+			{
+				id,
+				kind: {
+					type: "string",
+					enum: ["handoff", "nudge", "update", "review"],
+				},
+				note: { type: "string" },
+			},
+			["id", "kind"],
+		),
+		run: (a, api) =>
+			api("POST", `/api/tasks/${a.id}/checkins`, pick(a, ["id"])),
 	},
 	{
 		name: "complete_task",

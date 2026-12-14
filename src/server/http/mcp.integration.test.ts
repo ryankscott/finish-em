@@ -6,6 +6,7 @@ import path from "node:path";
 import { getDb, resetDbForTests } from "@/server/db/client";
 import { createApp } from "@/server/http/app";
 import { type ApiCall, handleMcpRequest } from "@/server/http/mcp";
+import { followUpRemindAt } from "@/server/services/follow-up";
 
 const dbPath = path.join(os.tmpdir(), `finish-em-mcp-${Date.now()}.db`);
 const SECRET = "a-long-random-mcp-secret-0123456789";
@@ -168,5 +169,55 @@ describe("mcp endpoint", () => {
 		);
 		const review = await call("list_tasks", { delegateStatus: "review" });
 		expect(review).toHaveLength(1);
+	});
+	it("delegates a task to a person and logs a check-in through tools/call", async () => {
+		const call = async (name: string, args: unknown) => {
+			const res = await rpc(SECRET, {
+				jsonrpc: "2.0",
+				id: 1,
+				method: "tools/call",
+				params: { name, arguments: args },
+			});
+			const json = await res?.json();
+			return JSON.parse(json.result.content[0].text);
+		};
+		const inbox = (await call("list_projects", {})).find(
+			(p: { isInbox: boolean }) => p.isInbox,
+		);
+		const task = await call("create_task", {
+			projectId: inbox.id,
+			title: "Draft FAQ",
+		});
+		const sent = await call("delegate_to_person", {
+			id: task.id,
+			personName: "Sam Patel",
+			followUpAt: "2026-12-17",
+		});
+		expect(sent).toMatchObject({
+			delegateStatus: "delegated",
+			followUpAt: "2026-12-17",
+		});
+		const [sam] = await call("list_people", {});
+		expect(sam).toMatchObject({ id: sent.delegatePersonId, name: "Sam Patel" });
+
+		await call("log_checkin", { id: task.id, kind: "nudge", note: "Slack" });
+		const log = await call("list_checkins", { id: task.id });
+		expect(log.map((c: { kind: string }) => c.kind)).toEqual([
+			"handoff",
+			"nudge",
+		]);
+
+		const due = await call("list_tasks", { followUpBy: "2026-12-17" });
+		expect(due.map((t: { id: number }) => t.id)).toEqual([task.id]);
+
+		const reminders = (await api("GET", `/api/tasks/${task.id}/reminders`))
+			.body as { remindAt: string }[];
+		expect(reminders).toHaveLength(1);
+		const { timezone } = (await api("GET", "/api/settings")).body as {
+			timezone: string;
+		};
+		expect(reminders[0].remindAt).toBe(
+			followUpRemindAt("2026-12-17", timezone),
+		);
 	});
 });
