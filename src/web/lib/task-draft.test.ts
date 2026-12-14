@@ -41,6 +41,9 @@ const task: Task = {
 	calendarEventUid: null,
 	delegateStatus: null,
 	delegateAgent: null,
+	delegatePersonId: null,
+	delegatedAt: null,
+	followUpAt: null,
 	createdAt: "",
 	updatedAt: "",
 };

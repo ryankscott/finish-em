@@ -17,6 +17,7 @@ import { sendWebPush, type VapidConfig } from "@/server/push/web-push";
 import { bumpVersion, getVersion } from "@/server/repos/change-version";
 import * as dayLogRepo from "@/server/repos/day-log";
 import * as goalRepo from "@/server/repos/goals";
+import * as peopleRepo from "@/server/repos/people";
 import * as projectRepo from "@/server/repos/projects";
 import * as pushRepo from "@/server/repos/push-subscriptions";
 import * as reminderRepo from "@/server/repos/reminders";
@@ -39,6 +40,8 @@ import {
 	calendarQuerySchema,
 	calendarRefreshResultSchema,
 	changesSchema,
+	checkinCreateSchema,
+	checkinSchema,
 	completionLogSchema,
 	dayLogSchema,
 	dayParamSchema,
@@ -53,6 +56,9 @@ import {
 	idParamSchema,
 	linkEventSchema,
 	loginSchema,
+	personCreateSchema,
+	personSchema,
+	personUpdateSchema,
 	planDaySchema,
 	projectCreateSchema,
 	projectReorderSchema,
@@ -653,6 +659,110 @@ export function createApp({ resolveDb, getSecret, getVapid }: AppOptions) {
 			const task = await taskRepo.linkTaskToEvent(c.get("db"), id, eventUid);
 			if (!task) throw new NotFoundError(`Task ${id} not found`);
 			return c.json(task, 200);
+		},
+	);
+
+	// People (delegation to humans)
+	app.openapi(
+		createRoute({
+			method: "get",
+			path: "/api/people",
+			responses: jsonResponse(personSchema.array(), "Everyone you delegate to"),
+		}),
+		async (c) => c.json(await peopleRepo.listPeople(c.get("db")), 200),
+	);
+
+	app.openapi(
+		createRoute({
+			method: "post",
+			path: "/api/people",
+			request: {
+				body: {
+					content: { "application/json": { schema: personCreateSchema } },
+				},
+			},
+			responses: jsonResponse(personSchema, "Created or existing person"),
+		}),
+		async (c) =>
+			c.json(
+				await peopleRepo.createPerson(c.get("db"), c.req.valid("json")),
+				200,
+			),
+	);
+
+	app.openapi(
+		createRoute({
+			method: "patch",
+			path: "/api/people/{id}",
+			request: {
+				params: idParamSchema,
+				body: {
+					content: { "application/json": { schema: personUpdateSchema } },
+				},
+			},
+			responses: jsonResponse(personSchema, "Updated person"),
+		}),
+		async (c) => {
+			const { id } = c.req.valid("param");
+			const person = await peopleRepo.updatePerson(
+				c.get("db"),
+				id,
+				c.req.valid("json"),
+			);
+			if (!person) throw new NotFoundError(`Person ${id} not found`);
+			return c.json(person, 200);
+		},
+	);
+
+	app.openapi(
+		createRoute({
+			method: "delete",
+			path: "/api/people/{id}",
+			request: { params: idParamSchema },
+			responses: jsonResponse(emptySchema, "Deleted"),
+		}),
+		async (c) => {
+			await peopleRepo.deletePerson(c.get("db"), c.req.valid("param").id);
+			return c.json({}, 200);
+		},
+	);
+
+	app.openapi(
+		createRoute({
+			method: "get",
+			path: "/api/tasks/{id}/checkins",
+			request: { params: idParamSchema },
+			responses: jsonResponse(
+				checkinSchema.array(),
+				"Check-in log, oldest first",
+			),
+		}),
+		async (c) =>
+			c.json(
+				await peopleRepo.listCheckins(c.get("db"), c.req.valid("param").id),
+				200,
+			),
+	);
+
+	app.openapi(
+		createRoute({
+			method: "post",
+			path: "/api/tasks/{id}/checkins",
+			request: {
+				params: idParamSchema,
+				body: {
+					content: { "application/json": { schema: checkinCreateSchema } },
+				},
+			},
+			responses: jsonResponse(checkinSchema, "Logged check-in"),
+		}),
+		async (c) => {
+			const { id } = c.req.valid("param");
+			const db = c.get("db");
+			if (!(await taskRepo.getTask(db, id)))
+				throw new NotFoundError(`Task ${id} not found`);
+			const { kind, note } = c.req.valid("json");
+			return c.json(await peopleRepo.addCheckin(db, id, kind, note ?? ""), 200);
 		},
 	);
 

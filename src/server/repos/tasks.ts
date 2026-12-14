@@ -2,6 +2,7 @@ import { nowIso } from "@/lib/datetime";
 import type { BatchOp, Db } from "@/server/db/types";
 import { getEventByUid } from "@/server/repos/calendar";
 import { mapTaskRow } from "@/server/repos/mappers";
+import { addCheckin } from "@/server/repos/people";
 import { getProject } from "@/server/repos/projects";
 import { createReminder, listTaskReminders } from "@/server/repos/reminders";
 import {
@@ -12,8 +13,13 @@ import {
 	getNextOccurrence,
 	validateRRuleSubset,
 } from "@/server/services/recurrence";
-
-import type { Priority, Task, TaskFilters, TaskStatus } from "@/server/types";
+import type {
+	CheckinKind,
+	Priority,
+	Task,
+	TaskFilters,
+	TaskStatus,
+} from "@/server/types";
 
 function buildFilterClause(filters: TaskFilters) {
 	const clauses: string[] = [];
@@ -99,6 +105,16 @@ function buildFilterClause(filters: TaskFilters) {
 	} else if (filters.delegateStatus) {
 		clauses.push("delegate_status = ?");
 		values.push(filters.delegateStatus);
+	}
+
+	if (filters.delegatePersonId !== undefined) {
+		clauses.push("delegate_person_id = ?");
+		values.push(filters.delegatePersonId);
+	}
+
+	if (filters.followUpBy) {
+		clauses.push("delegate_status IS NOT NULL AND follow_up_at <= ?");
+		values.push(filters.followUpBy);
 	}
 
 	// Always exclude soft-deleted tasks from regular queries
@@ -256,6 +272,8 @@ export async function updateTask(
 		plannedStartAt: string | null;
 		delegateStatus: Task["delegateStatus"];
 		delegateAgent: Task["delegateAgent"];
+		delegatePersonId: number | null;
+		followUpAt: string | null;
 	}>,
 ): Promise<Task | null> {
 	const existing = await getTask(db, taskId);
@@ -288,6 +306,7 @@ export async function updateTask(
 	});
 
 	const now = nowIso();
+	const delegation = nextDelegation(existing, patch, nextStatus, now);
 	const row = await db
 		.prepare(
 			`UPDATE tasks SET
@@ -309,6 +328,9 @@ export async function updateTask(
       planned_start_at = ?,
       delegate_status = ?,
       delegate_agent = ?,
+      delegate_person_id = ?,
+      delegated_at = ?,
+      follow_up_at = ?,
       updated_at = ?
     WHERE id = ?
     RETURNING *`,
@@ -347,20 +369,90 @@ export async function updateTask(
 				: patch.plannedStartAt === undefined
 					? existing.plannedStartAt
 					: patch.plannedStartAt,
-			// A finished task is no longer waiting on an agent.
-			nextStatus === "completed"
-				? null
-				: patch.delegateStatus === undefined
-					? existing.delegateStatus
-					: patch.delegateStatus,
-			patch.delegateAgent === undefined
-				? existing.delegateAgent
-				: patch.delegateAgent,
+			delegation.status,
+			delegation.agent,
+			delegation.personId,
+			delegation.delegatedAt,
+			delegation.followUpAt,
 			now,
 			taskId,
 		);
 
-	return row ? mapTaskRow(row) : null;
+	if (!row) return null;
+	const task = mapTaskRow(row);
+	const kind = autoCheckin(existing, task);
+	if (kind) await addCheckin(db, taskId, kind, "");
+	return task;
+}
+
+type DelegationPatch = {
+	delegateStatus?: Task["delegateStatus"];
+	delegateAgent?: Task["delegateAgent"];
+	delegatePersonId?: number | null;
+	followUpAt?: string | null;
+};
+
+/**
+ * The delegation columns after a patch. A task goes to one delegate at a
+ * time, so naming a person clears the agent and the reverse. Taking a task
+ * back (delegateStatus null) clears the person and dates; completing it keeps
+ * who did it but ends the waiting.
+ */
+export function nextDelegation(
+	existing: Task,
+	patch: DelegationPatch,
+	nextStatus: TaskStatus,
+	now: string,
+) {
+	const takenBack = patch.delegateStatus === null;
+	let personId =
+		patch.delegatePersonId === undefined
+			? existing.delegatePersonId
+			: patch.delegatePersonId;
+	let agent =
+		patch.delegateAgent === undefined
+			? existing.delegateAgent
+			: patch.delegateAgent;
+	if (patch.delegatePersonId) agent = null;
+	if (patch.delegateAgent) personId = null;
+
+	let status: Task["delegateStatus"] =
+		patch.delegateStatus === undefined
+			? existing.delegateStatus
+			: patch.delegateStatus;
+	if (patch.delegateStatus === undefined && patch.delegatePersonId && !status)
+		status = "delegated";
+	if (nextStatus === "completed") status = null;
+
+	const handedOver =
+		status === "delegated" &&
+		(existing.delegateStatus === null ||
+			personId !== existing.delegatePersonId);
+	if (takenBack) personId = null;
+
+	return {
+		status,
+		agent,
+		personId,
+		delegatedAt: takenBack ? null : handedOver ? now : existing.delegatedAt,
+		followUpAt: takenBack
+			? null
+			: patch.followUpAt === undefined
+				? existing.followUpAt
+				: patch.followUpAt,
+	};
+}
+
+function autoCheckin(before: Task, after: Task): CheckinKind | null {
+	if (after.delegatePersonId === null) return null;
+	if (
+		after.delegateStatus === "delegated" &&
+		after.delegatedAt !== before.delegatedAt
+	)
+		return "handoff";
+	if (after.delegateStatus === "review" && before.delegateStatus !== "review")
+		return "review";
+	return null;
 }
 
 /**

@@ -1,14 +1,17 @@
 import type {
 	AppSettings,
 	CalendarEvent,
+	CheckinKind,
 	DayLog,
 	Goal,
 	GoalPeriod,
+	Person,
 	Priority,
 	Project,
 	Reminder,
 	ReminderStatus,
 	Task,
+	TaskCheckin,
 	TaskStatus,
 } from "@/server/types";
 
@@ -67,8 +70,34 @@ export function mapTaskRow(row: Record<string, unknown>): Task {
 		delegateAgent: row.delegate_agent
 			? (String(row.delegate_agent) as Task["delegateAgent"])
 			: null,
+		delegatePersonId:
+			row.delegate_person_id === null || row.delegate_person_id === undefined
+				? null
+				: Number(row.delegate_person_id),
+		delegatedAt: row.delegated_at ? String(row.delegated_at) : null,
+		followUpAt: row.follow_up_at ? String(row.follow_up_at) : null,
 		createdAt: String(row.created_at),
 		updatedAt: String(row.updated_at),
+	};
+}
+
+export function mapPersonRow(row: Record<string, unknown>): Person {
+	return {
+		id: Number(row.id),
+		name: String(row.name),
+		handle: row.handle ? String(row.handle) : null,
+		createdAt: String(row.created_at),
+		updatedAt: String(row.updated_at),
+	};
+}
+
+export function mapCheckinRow(row: Record<string, unknown>): TaskCheckin {
+	return {
+		id: Number(row.id),
+		taskId: Number(row.task_id),
+		kind: String(row.kind) as CheckinKind,
+		note: String(row.note ?? ""),
+		createdAt: String(row.created_at),
 	};
 }
 

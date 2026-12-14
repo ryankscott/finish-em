@@ -96,6 +96,17 @@ export function createHttpApi(fetchFn: FetchLike, baseUrl = ""): ApiClient {
 			await request("DELETE", `/api/goals/${goalId}`);
 		},
 
+		listPeople: () => request("GET", "/api/people"),
+		createPerson: (input) => request("POST", "/api/people", input),
+		updatePerson: (personId, input) =>
+			request("PATCH", `/api/people/${personId}`, input),
+		deletePerson: async (personId) => {
+			await request("DELETE", `/api/people/${personId}`);
+		},
+		listCheckins: (taskId) => request("GET", `/api/tasks/${taskId}/checkins`),
+		addCheckin: (taskId, input) =>
+			request("POST", `/api/tasks/${taskId}/checkins`, input),
+
 		listTaskReminders: (taskId) =>
 			request("GET", `/api/tasks/${taskId}/reminders`),
 		listDueReminders: () => request("GET", "/api/reminders/due"),

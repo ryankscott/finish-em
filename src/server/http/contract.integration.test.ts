@@ -439,4 +439,87 @@ describe("openapi document", () => {
 			expect(Object.keys(doc.paths)).toContain(expected);
 		}
 	});
+	it("delegates a task to a person, logs check-ins and takes it back", async () => {
+		const api = makeClient();
+		const inbox = (await api.listProjects()).find((p) => p.isInbox);
+		if (!inbox) throw new Error("no inbox");
+		const sam = await api.createPerson({ name: "Sam Patel", handle: "@sam" });
+		expect((await api.createPerson({ name: "sam patel" })).id).toBe(sam.id);
+
+		const task = await api.createTask({
+			projectId: inbox.id,
+			title: "Draft FAQ",
+		});
+		const sent = await api.updateTask(task.id, {
+			delegatePersonId: sam.id,
+			followUpAt: "2026-12-17",
+		});
+		expect(sent).toMatchObject({
+			delegateStatus: "delegated",
+			delegatePersonId: sam.id,
+			delegateAgent: null,
+			followUpAt: "2026-12-17",
+		});
+		expect(sent.delegatedAt).not.toBeNull();
+
+		await api.addCheckin(task.id, { kind: "nudge", note: "Asked on Slack" });
+		await api.updateTask(task.id, { delegateStatus: "review" });
+		const log = await api.listCheckins(task.id);
+		expect(log.map((c) => c.kind)).toEqual(["handoff", "nudge", "review"]);
+
+		expect(
+			(await api.listTasks({ delegatePersonId: sam.id })).map((t) => t.id),
+		).toEqual([task.id]);
+		expect(await api.listTasks({ followUpBy: "2026-12-16" })).toHaveLength(0);
+		expect(await api.listTasks({ followUpBy: "2026-12-17" })).toHaveLength(1);
+
+		const back = await api.updateTask(task.id, { delegateStatus: null });
+		expect(back).toMatchObject({
+			delegateStatus: null,
+			delegatePersonId: null,
+			delegatedAt: null,
+			followUpAt: null,
+		});
+	});
+
+	it("keeps a task when its person is deleted", async () => {
+		const api = makeClient();
+		const inbox = (await api.listProjects()).find((p) => p.isInbox);
+		if (!inbox) throw new Error("no inbox");
+		const alex = await api.createPerson({ name: "Alex Kim" });
+		const task = await api.createTask({
+			projectId: inbox.id,
+			title: "Book calls",
+		});
+		await api.updateTask(task.id, { delegatePersonId: alex.id });
+		await api.deletePerson(alex.id);
+		expect(await api.listPeople()).toHaveLength(0);
+		const after = (await api.listTasks({ delegateStatus: "any" }))[0];
+		expect(after).toMatchObject({ id: task.id, delegatePersonId: null });
+	});
+
+	it("switches a task from an agent to a person", async () => {
+		const api = makeClient();
+		const inbox = (await api.listProjects()).find((p) => p.isInbox);
+		if (!inbox) throw new Error("no inbox");
+		const jo = await api.createPerson({ name: "Jordan Lee" });
+		const task = await api.createTask({
+			projectId: inbox.id,
+			title: "Fix copy",
+		});
+		await api.updateTask(task.id, {
+			delegateStatus: "delegated",
+			delegateAgent: "codex",
+		});
+		const moved = await api.updateTask(task.id, { delegatePersonId: jo.id });
+		expect(moved).toMatchObject({
+			delegateAgent: null,
+			delegatePersonId: jo.id,
+		});
+		const done = await api.completeTask(task.id);
+		expect(done).toMatchObject({
+			delegateStatus: null,
+			delegatePersonId: jo.id,
+		});
+	});
 });
