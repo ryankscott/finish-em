@@ -1,18 +1,21 @@
 ---
 name: finish-em
-description: A dark-first zinc control room for personal task triage
+description: A dark-first blue-slate control room for personal task triage
 colors:
-  background: "oklch(0.141 0.005 285.823)"
-  surface: "oklch(0.21 0.006 285.885)"
-  surface-raised: "oklch(0.274 0.006 286.618)"
-  border: "oklch(0.274 0.006 286.618)"
-  foreground: "oklch(0.985 0 0)"
-  muted: "oklch(0.705 0.015 286.067)"
-  accent: "oklch(0.871 0.006 286.286)"
-  p1-urgent: "oklch(0.65 0.21 25)"
-  p2-high: "oklch(0.8 0.16 85)"
-  p3-normal: "oklch(0.72 0.17 150)"
-  p4-low: "oklch(0.68 0.12 250)"
+  background: "#191e25"
+  surface: "#202630"
+  surface-raised: "#242c37"
+  sidebar: "#1d232b"
+  border: "#35404f"
+  foreground: "#edf1f5"
+  muted: "#aebac8"
+  accent: "#a8bfd9"
+  accent-foreground: "#17212d"
+  accent-soft: "#293646"
+  p1-urgent: "#ef97a1"
+  p2-high: "#dfbe80"
+  p3-normal: "#99c8ae"
+  p4-low: "#a8bfd9"
 typography:
   page:
     fontFamily: '"DM Sans Variable", ui-sans-serif, system-ui, sans-serif'
@@ -94,7 +97,7 @@ storefront for many visitors. Every surface — the task list, the status bar's
 overdue/today/week counters, the weekly goals ticker, the calendar sync — is
 built to stay visible and legible at once, the way a console keeps its gauges
 in view rather than hiding them behind menus. The palette is almost entirely
-achromatic zinc; the only saturated color is the four-step priority scale,
+cool blue-slate; the only strong hues are the four-step priority scale,
 which exists to be read at a glance across a long list, not to decorate it.
 Density and speed lead; decoration follows only where it clarifies status.
 This is explicitly not a soft, illustrated, Todoist-style task app — it takes
@@ -102,7 +105,7 @@ its cues from Linear: keyboard-first, dark-mode-native, information-dense
 without becoming cluttered.
 
 **Key Characteristics:**
-- Dark-first, zinc-neutral, near-monochrome by default
+- Dark-first, blue-slate neutral, near-monochrome by default
 - One saturated signal system (priority p1–p4), reserved for meaning
 - Flat surfaces distinguished by tone, not shadow
 - Small radii, tight padding, 14px base type — built for scanning rows, not reading prose
@@ -110,28 +113,31 @@ without becoming cluttered.
 
 ## Colors
 
-The palette is a near-monochrome zinc ramp with a single functional accent
-system layered on top; there is no decorative brand color.
+A cool blue-slate neutral ramp with one muted steel-blue accent and four soft priority hues. There is no decorative brand color. Tokens live in `src/web/styles.css`: dark values in `@theme`, light values in `html.light`. Values below are dark / light.
 
-### Primary
-- **Foreground Ring** (`oklch(0.871 0.006 286.286)` dark / `oklch(0.21 0.006 285.885)` light — zinc-300 / zinc-900): the `accent` token. Used for focus rings, selection rings, links, and primary button fills — the interactive/attention color, not a brand hue.
+### Accent
+- **Steel** (`#a8bfd9` / `#435c76`): `accent`. Focus rings, links, selected nav, primary button fill, the Now bar status. Text on an accent fill uses `accent-foreground` (`#17212d` / `#fbfcfe`).
+- **Steel Soft** (`#293646` / `#e7edf3`): `accent-soft`. The Now bar card and other quiet accent fills.
 
-### Secondary — Priority Signal
-- **P1 Urgent** (`oklch(0.65 0.21 25)` — red): overdue due dates, urgent-priority flags. The only color allowed to interrupt an otherwise neutral row.
-- **P2 High** (`oklch(0.8 0.16 85)` — amber): high-priority flag only.
-- **P3 Normal** (`oklch(0.72 0.17 150)` — green): normal-priority flag, and doubles as the "completed" checkmark color.
-- **P4 Low** (`oklch(0.68 0.12 250)` — blue): low-priority flag only.
+### Priority signal
+- **P1 Urgent** (`#ef97a1` / `#a34453`, rose): overdue dates and urgent flags. The only color that may interrupt a neutral row.
+- **P2 High** (`#dfbe80` / `#8a642b`, amber): high-priority flag.
+- **P3 Normal** (`#99c8ae` / `#3e755a`, sage): normal-priority flag and the completed check.
+- **P4 Low** (`#a8bfd9` / `#435c76`): low-priority flag. It is the same value as the accent.
 
 ### Neutral
-- **Void** (`oklch(0.141 0.005 285.823)` dark / `oklch(1 0 0)` light — zinc-950 / white): `background`, the base canvas.
-- **Panel** (`oklch(0.21 0.006 285.885)` dark / `oklch(0.985 0 0)` light — zinc-900 / zinc-50): `surface`, one step up — representing hovered rows, inputs, and inactive nav.
-- **Panel Raised** (`oklch(0.274 0.006 286.618)` dark / `oklch(0.967 0.001 286.375)` light — zinc-800 / zinc-100): `surface-raised`, the selected/active state and modal body.
-- **Hairline** (`oklch(0.274 0.006 286.618)` dark / `oklch(0.92 0.004 286.32)` light — zinc-800 / zinc-200): `border`, always 1px, never decorative.
-- **Ink** (`oklch(0.985 0 0)` dark / `oklch(0.141 0.005 285.823)` light — zinc-50 / zinc-950): `foreground`, primary text.
-- **Instrument Gray** (`oklch(0.705 0.015 286.067)` dark / `oklch(0.446 0.017 285.786)` light — zinc-400 / zinc-600): `muted`, secondary text, timestamps, counts, disabled state. (Light-theme value is zinc-600, not the shadcn-default zinc-500 — zinc-500 measured ~4.4:1 against `surface-raised`, just under AA; zinc-600 clears 4.5:1 everywhere it's used.)
+- **Background** (`#191e25` / `#f5f7fa`): the page canvas. The `theme-color` meta in `state/ui.tsx` uses these two values, so the iPhone status bar matches.
+- **Sidebar** (`#1d232b` / `#eceff3`): the navigation column.
+- **Surface** (`#202630` / `#edf0f4`): hovered rows, inputs, inactive controls.
+- **Surface Raised** (`#242c37` / `#fbfcfe`): dialogs, popovers, the mobile nav, selected rows.
+- **Border** (`#35404f` / `#dde2e9`): 1px hairlines only.
+- **Foreground** (`#edf1f5` / `#293440`): primary text.
+- **Muted** (`#aebac8` / `#69717a`): secondary text, metadata, counts. Use it at full strength on small text, never `text-muted/70`.
 
 ### Named Rules
-**The Signal Rule.** Priority colors (p1–p4) exist to be read as status at a glance across a list — due-date urgency, priority flags, completion state. They are never used decoratively (backgrounds, borders-for-flourish, marketing accents). Future chart or data-viz work may extend this palette, but any new color must carry the same signal role, not a brand or mood role.
+**The Signal Rule.** Priority colors are status, read at a glance across a list: urgency, priority, completion. Never use them for backgrounds, decorative borders or mood. A new color must carry a signal role of its own.
+
+**Change both themes together.** Every token has a dark and a light value. A new token goes in `@theme` and in `html.light` in the same change.
 
 ## Typography
 
