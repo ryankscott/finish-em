@@ -370,8 +370,8 @@ export function PlanningView() {
 		<>
 			<ViewTitle title="Planning" />
 			<div className="flex min-h-0 flex-1 flex-col">
-				<div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/60 pb-3">
-					<div className="flex items-center gap-1">
+				<div className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b md:gap-x-3 border-border/60 pb-3">
+					<div className="flex items-center gap-0.5 md:gap-1">
 						<Button
 							variant="outline"
 							size="icon"
@@ -381,8 +381,13 @@ export function PlanningView() {
 						>
 							<ChevronLeft />
 						</Button>
-						<Button variant="outline" onClick={goToToday}>
-							Go to today
+						<Button
+							variant="outline"
+							className="px-2.5 text-xs md:px-4 md:text-sm"
+							onClick={goToToday}
+						>
+							<span className="md:hidden">Today</span>
+							<span className="hidden md:inline">Go to today</span>
 						</Button>
 						<Button
 							variant="outline"
@@ -395,18 +400,22 @@ export function PlanningView() {
 						</Button>
 					</div>
 					<span
-						className="min-w-16 flex-1 font-medium md:min-w-32"
+						className="hidden flex-1 font-medium md:block md:min-w-32"
 						aria-live="polite"
 					>
 						{weekMode
 							? `${format(rangeStart, "d MMM")} – ${format(rangeEnd, "d MMM")}`
 							: format(day, "EEE d MMM")}
 					</span>
-					<fieldset className="flex gap-1" aria-label="Planning view">
+					<fieldset
+						className="ml-auto flex gap-0.5 md:ml-0 md:gap-1"
+						aria-label="Planning view"
+					>
 						{modes.map(({ value, label }) => (
 							<Button
 								key={value}
 								variant={mode === value ? "default" : "ghost"}
+								className="px-1.5 text-xs md:px-4 md:text-sm"
 								aria-pressed={mode === value}
 								onClick={() => changeMode(value)}
 							>
