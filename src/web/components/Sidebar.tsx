@@ -24,6 +24,7 @@ import {
 	CheckCircle2,
 	ChevronRight,
 	Flag,
+	Hourglass,
 	Inbox,
 	Moon,
 	MoreHorizontal,
@@ -56,6 +57,7 @@ import {
 	useProjects,
 	useTasks,
 } from "../lib/queries";
+import { waitingSection } from "../lib/waiting-on";
 import { useUi } from "../state/ui";
 import { ConfirmDialog } from "./ConfirmDialog";
 
@@ -338,6 +340,14 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 		recurring: true,
 	});
 	const { data: deletedTasks = [] } = useDeletedTasks();
+	const { data: delegatedTasks = [] } = useTasks({
+		status: "open",
+		delegateStatus: "any",
+	});
+	// Only what needs Ryan now: follow-ups that are due and results to check.
+	const waitingCount = delegatedTasks.filter(
+		(t) => waitingSection(t, now) !== "progress",
+	).length;
 	const { data: dueReminders = [] } = useDueReminders();
 
 	const overdue = pastTasks.filter((t) => isOverdueTask(t, now));
@@ -409,6 +419,14 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 				icon={<CalendarDays className={iconClass} />}
 				label="Planning"
 				active={pathname === "/planning"}
+				isDrawer={isDrawer}
+			/>
+			<NavLink
+				to="/waiting"
+				icon={<Hourglass className={iconClass} />}
+				label="Waiting on"
+				count={waitingCount}
+				active={pathname === "/waiting"}
 				isDrawer={isDrawer}
 			/>
 			<NavLink

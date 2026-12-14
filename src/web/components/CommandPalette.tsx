@@ -32,6 +32,7 @@ export function CommandPalette() {
 		["Today", "/today"],
 		["Inbox", "/inbox"],
 		["Planning", "/planning"],
+		["Waiting on", "/waiting"],
 		["Overdue", "/overdue"],
 		["By Priority", "/priority"],
 		["Completed", "/completed"],
