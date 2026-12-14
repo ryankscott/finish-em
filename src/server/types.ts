@@ -137,6 +137,8 @@ export type TaskFilters = {
 	scheduledTo?: string;
 	/** Only tasks with no `scheduled_at` -- the backlog. */
 	unplanned?: boolean;
+	/** Delegated tasks: one state, or `any` for both. */
+	delegateStatus?: DelegateStatus | "any";
 };
 
 export type DayLog = {

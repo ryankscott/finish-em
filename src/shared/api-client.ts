@@ -26,6 +26,7 @@ export type TaskQuery = {
 	scheduledFrom?: string;
 	scheduledTo?: string;
 	unplanned?: boolean;
+	delegateStatus?: "delegated" | "review" | "any";
 };
 
 export type ApiClient = {

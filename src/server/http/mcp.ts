@@ -38,6 +38,11 @@ const obj = (properties: Json, required: string[] = []): Json => ({
 });
 
 const id = { type: "integer", description: "Numeric id." };
+const agentField = {
+	type: "string",
+	enum: ["claude", "claude-code", "chatgpt", "codex"],
+	description: "Which AI agent has the task.",
+};
 const date = {
 	type: "string",
 	description: "ISO 8601 date or datetime, e.g. 2026-09-11.",
@@ -89,6 +94,7 @@ const TASK_QUERY_KEYS = [
 	"recurring",
 	"unplanned",
 	"rootsOnly",
+	"delegateStatus",
 	"parentTaskId",
 ];
 
@@ -117,7 +123,7 @@ export const TOOLS: Tool[] = [
 	{
 		name: "list_tasks",
 		description:
-			"List tasks. Filter by project, status (open or completed), due window (from/to), priority and more.",
+			"List tasks. Filter by project, status (open or completed), due window (from/to), priority and more. delegateStatus lists tasks handed to an AI agent: delegated (agent is working), review (agent reported back, Ryan has not checked), or any.",
 		inputSchema: obj({
 			projectId: id,
 			status: { type: "string", enum: ["open", "completed"] },
@@ -131,6 +137,7 @@ export const TOOLS: Tool[] = [
 			recurring: { type: "boolean" },
 			unplanned: { type: "boolean" },
 			rootsOnly: { type: "boolean" },
+			delegateStatus: { type: "string", enum: ["delegated", "review", "any"] },
 			parentTaskId: { type: "integer" },
 		}),
 		run: (a, api) => api("GET", `/api/tasks${query(a, TASK_QUERY_KEYS)}`),
@@ -144,7 +151,7 @@ export const TOOLS: Tool[] = [
 	{
 		name: "update_task",
 		description:
-			"Update a task. Send only the fields to change; null clears a nullable field. An agent that finished a delegated task sets delegateStatus to review and appends its result to notes (keep the existing notes).",
+			"Update a task. Send only the fields to change; null clears a nullable field. To report back on a delegated task, use submit_delegated_result instead.",
 		inputSchema: obj(
 			{
 				id,
@@ -154,11 +161,41 @@ export const TOOLS: Tool[] = [
 					type: ["string", "null"],
 					enum: ["delegated", "review", null],
 				},
+				delegateAgent: { ...agentField, type: ["string", "null"] },
 				...taskFields,
 			},
 			["id"],
 		),
 		run: (a, api) => api("PATCH", `/api/tasks/${a.id}`, pick(a, ["id"])),
+	},
+	{
+		name: "delegate_task",
+		description:
+			"Hand a task to an AI agent. Sets delegateStatus to delegated. Use it when Ryan asks you (or another agent) to take a task, before you start the work.",
+		inputSchema: obj({ id, agent: agentField }, ["id", "agent"]),
+		run: (a, api) =>
+			api("PATCH", `/api/tasks/${a.id}`, {
+				delegateStatus: "delegated",
+				delegateAgent: a.agent,
+			}),
+	},
+	{
+		name: "submit_delegated_result",
+		description:
+			"Report back on a delegated task when the work is done. Appends the result under a 'Result from <agent>' heading (existing notes are kept) and moves the task to review. Say what you did and link anything you made. Do not call complete_task: Ryan reviews first.",
+		inputSchema: obj(
+			{
+				id,
+				result: { type: "string" },
+				agent: {
+					...agentField,
+					description: "Defaults to the agent on the task.",
+				},
+			},
+			["id", "result"],
+		),
+		run: (a, api) =>
+			api("POST", `/api/tasks/${a.id}/delegate-result`, pick(a, ["id"])),
 	},
 	{
 		name: "complete_task",

@@ -94,6 +94,13 @@ function buildFilterClause(filters: TaskFilters) {
 		clauses.push("scheduled_at IS NULL");
 	}
 
+	if (filters.delegateStatus === "any") {
+		clauses.push("delegate_status IS NOT NULL");
+	} else if (filters.delegateStatus) {
+		clauses.push("delegate_status = ?");
+		values.push(filters.delegateStatus);
+	}
+
 	// Always exclude soft-deleted tasks from regular queries
 	clauses.push("deleted_at IS NULL");
 
