@@ -61,11 +61,33 @@ export type Task = {
 	calendarEventUid: string | null;
 	delegateStatus: DelegateStatus | null;
 	delegateAgent: DelegateAgent | null;
+	delegatePersonId: number | null;
+	delegatedAt: string | null;
+	followUpAt: string | null;
 	createdAt: string;
 	updatedAt: string;
 };
 
 export type DelegateStatus = "delegated" | "review";
+
+export type Person = {
+	id: number;
+	name: string;
+	/** Slack handle or email, used to draft a nudge. */
+	handle: string | null;
+	createdAt: string;
+	updatedAt: string;
+};
+
+export type CheckinKind = "handoff" | "nudge" | "update" | "review";
+
+export type TaskCheckin = {
+	id: number;
+	taskId: number;
+	kind: CheckinKind;
+	note: string;
+	createdAt: string;
+};
 export type DelegateAgent = "claude" | "claude-code" | "chatgpt" | "codex";
 
 export type CalendarEvent = {
@@ -139,6 +161,9 @@ export type TaskFilters = {
 	unplanned?: boolean;
 	/** Delegated tasks: one state, or `any` for both. */
 	delegateStatus?: DelegateStatus | "any";
+	delegatePersonId?: number;
+	/** Delegated tasks whose follow-up date is on or before this. */
+	followUpBy?: string;
 };
 
 export type DayLog = {

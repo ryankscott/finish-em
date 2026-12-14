@@ -2,13 +2,16 @@ import type { SnoozePreset } from "../server/services/reminders";
 import type {
 	AppSettings,
 	CalendarEvent,
+	CheckinKind,
 	CompletionLog,
 	DayLog,
 	Goal,
+	Person,
 	Project,
 	ProjectResourceInput,
 	Reminder,
 	Task,
+	TaskCheckin,
 } from "../server/types";
 
 export type TaskQuery = {
@@ -27,6 +30,8 @@ export type TaskQuery = {
 	scheduledTo?: string;
 	unplanned?: boolean;
 	delegateStatus?: "delegated" | "review" | "any";
+	delegatePersonId?: number;
+	followUpBy?: string;
 };
 
 export type ApiClient = {
@@ -86,6 +91,21 @@ export type ApiClient = {
 		input: { title?: string; done?: boolean },
 	) => Promise<Goal>;
 	deleteGoal: (goalId: number) => Promise<void>;
+	listPeople: () => Promise<Person[]>;
+	createPerson: (input: {
+		name: string;
+		handle?: string | null;
+	}) => Promise<Person>;
+	updatePerson: (
+		personId: number,
+		input: { name?: string; handle?: string | null },
+	) => Promise<Person>;
+	deletePerson: (personId: number) => Promise<void>;
+	listCheckins: (taskId: number) => Promise<TaskCheckin[]>;
+	addCheckin: (
+		taskId: number,
+		input: { kind: CheckinKind; note?: string },
+	) => Promise<TaskCheckin>;
 	updateTask: (
 		taskId: number,
 		input: {
@@ -110,6 +130,8 @@ export type ApiClient = {
 			plannedStartAt?: string | null;
 			delegateStatus?: Task["delegateStatus"];
 			delegateAgent?: Task["delegateAgent"];
+			delegatePersonId?: number | null;
+			followUpAt?: string | null;
 		},
 	) => Promise<Task>;
 	deleteTask: (taskId: number) => Promise<void>;

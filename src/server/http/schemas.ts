@@ -164,6 +164,9 @@ export const taskSchema = z
 		calendarEventUid: z.string().nullable(),
 		delegateStatus: delegateStatusSchema.nullable(),
 		delegateAgent: delegateAgentSchema.nullable(),
+		delegatePersonId: z.number().int().nullable(),
+		delegatedAt: z.string().nullable(),
+		followUpAt: z.string().nullable(),
 		createdAt: z.string(),
 		updatedAt: z.string(),
 	})
@@ -203,8 +206,58 @@ export const taskUpdateSchema = z
 		plannedStartAt: z.string().nullable().optional(),
 		delegateStatus: delegateStatusSchema.nullable().optional(),
 		delegateAgent: delegateAgentSchema.nullable().optional(),
+		delegatePersonId: z.number().int().nullable().optional(),
+		followUpAt: z.string().nullable().optional(),
 	})
 	.openapi("TaskUpdate");
+
+export const personSchema = z
+	.object({
+		id: z.number().int(),
+		name: z.string(),
+		handle: z.string().nullable(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	})
+	.openapi("Person");
+
+export const personCreateSchema = z
+	.object({
+		name: z.string().trim().min(1),
+		handle: z.string().nullable().optional(),
+	})
+	.openapi("PersonCreate");
+
+export const personUpdateSchema = z
+	.object({
+		name: z.string().trim().min(1).optional(),
+		handle: z.string().nullable().optional(),
+	})
+	.openapi("PersonUpdate");
+
+export const checkinKindSchema = z.enum([
+	"handoff",
+	"nudge",
+	"update",
+	"review",
+]);
+
+export const checkinSchema = z
+	.object({
+		id: z.number().int(),
+		taskId: z.number().int(),
+		kind: checkinKindSchema,
+		note: z.string(),
+		createdAt: z.string(),
+	})
+	.openapi("TaskCheckin");
+
+export const checkinCreateSchema = z
+	.object({
+		kind: checkinKindSchema,
+		note: z.string().optional(),
+	})
+	.openapi("TaskCheckinCreate");
 
 const queryBoolean = z
 	.enum(["true", "false"])
@@ -229,6 +282,8 @@ export const taskQuerySchema = z
 		scheduledTo: z.string().optional(),
 		unplanned: queryBoolean.optional(),
 		delegateStatus: z.enum(["delegated", "review", "any"]).optional(),
+		delegatePersonId: z.coerce.number().int().optional(),
+		followUpBy: z.string().optional(),
 	})
 	.openapi("TaskQuery");
 
