@@ -206,7 +206,7 @@ export function PersonDelegation({ task }: { task: Task }) {
 		log(
 			"nudge",
 			note.trim() || "Asked for an update",
-			copied ? "Nudge copied. Paste it into Slack or email." : "Nudge logged",
+			copied ? "Nudge copied" : "Nudge logged",
 		);
 		set({ followUpAt: defaultFollowUp(today) }, "Next follow-up set");
 	};

@@ -131,7 +131,7 @@ export function TodayView() {
 			}
 			<TaskListView
 				tasks={tasks}
-				emptyMessage="A little breathing room. Add a task or plan your day."
+				emptyMessage="Nothing planned."
 				sectionLabels={sectionLabels}
 				dimUnfocused={focused !== null}
 			/>

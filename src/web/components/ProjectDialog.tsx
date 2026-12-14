@@ -246,7 +246,7 @@ export function ProjectDialog() {
 			onOpenChange={setConfirmDelete}
 			title="Delete project"
 			confirmLabel="Delete project"
-			description={`Delete project “${editing?.name ?? ""}”? Its tasks will move to Inbox. The project and its saved resource links will be removed.`}
+			description={`Delete project “${editing?.name ?? ""}”? Its tasks move to Inbox.`}
 			onConfirm={() => {
 				if (!editing || pending) return;
 				deleteProject.mutate(editing.id, {

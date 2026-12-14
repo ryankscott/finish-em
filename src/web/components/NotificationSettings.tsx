@@ -84,7 +84,7 @@ export function NotificationSettings() {
 		<div className="flex flex-col gap-2">
 			<Note>
 				{state === "on"
-					? "Push notifications are on for this device. Reminders arrive even when the app is closed."
+					? "Push notifications are on for this device."
 					: "Turn on push notifications so reminders reach this device even when the app is closed."}
 			</Note>
 			<div className="flex items-center gap-2">

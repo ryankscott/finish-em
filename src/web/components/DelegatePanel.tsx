@@ -212,7 +212,7 @@ export function DelegatePanel({ task: opened }: { task: Task }) {
 											reply,
 										),
 									},
-									"Result added. Ready for review.",
+									"Result added",
 								)
 							}
 						>

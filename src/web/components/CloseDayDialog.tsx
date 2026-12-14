@@ -100,14 +100,12 @@ export function CloseDayDialog() {
 			<DialogContent className="max-w-lg">
 				<DialogHeader>
 					<DialogTitle>
-						{current
-							? `Close the day — ${undecided.length} left to decide`
-							: "Day closed"}
+						{current ? `Close the day: ${undecided.length} left` : "Day closed"}
 					</DialogTitle>
 					<DialogDescription>
 						{current
-							? "Decide each one. Nothing moves to tomorrow unless you say so."
-							: "Everything you committed to today has been dealt with."}
+							? "Nothing moves unless you choose."
+							: "Every committed task is decided."}
 					</DialogDescription>
 				</DialogHeader>
 
