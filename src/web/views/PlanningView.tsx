@@ -486,7 +486,7 @@ export function PlanningView() {
 							{columns.map((column) => (
 								<section
 									key={dayKey(column.date)}
-									className="min-w-0 rounded-lg border border-border/60 bg-surface/40 p-2"
+									className="min-w-0 border-t border-border pt-2"
 								>
 									<h2 className="px-2 py-1 text-sm font-semibold">
 										{timebox
@@ -520,7 +520,7 @@ export function PlanningView() {
 							].map((section) => (
 								<section
 									key={section.label}
-									className="min-w-0 rounded-lg border border-border/60 bg-surface/40 p-2"
+									className="min-w-0 border-t border-border pt-2"
 								>
 									<h2 className="px-2 py-1 text-sm font-semibold">
 										{section.label}

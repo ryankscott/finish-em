@@ -19,7 +19,7 @@ const SECTIONS: Array<[string, Array<[string, string]>]> = [
 			["\\", "Show / hide sidebar"],
 			["/", "Search tasks"],
 			["⌘K", "Command palette"],
-			["1–8", "Switch view (Today, Inbox, Planning…)"],
+			["1–5", "Switch view, in sidebar order"],
 		],
 	],
 	[
@@ -89,7 +89,7 @@ export function HelpDialog() {
 				<div className="mt-4 grid grid-cols-2 gap-x-8 gap-y-5">
 					{SECTIONS.map(([section, rows]) => (
 						<div key={section}>
-							<div className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">
+							<div className="mb-2 text-xs font-semibold text-muted">
 								{section}
 							</div>
 							<Table>

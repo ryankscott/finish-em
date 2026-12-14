@@ -97,7 +97,7 @@ function EmojiGrid({
 				) : groups ? (
 					groups.map((group) => (
 						<div key={group.category}>
-							<div className="px-1 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+							<div className="px-1 pt-2 pb-1 text-xs font-semibold text-muted">
 								{CATEGORY_LABELS[group.category] ?? group.category}
 							</div>
 							<Row entries={group.entries} value={value} onSelect={onSelect} />

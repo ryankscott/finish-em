@@ -132,7 +132,7 @@ A cool blue-slate neutral ramp with one muted steel-blue accent and four soft pr
 - **Surface Raised** (`#242c37` / `#fbfcfe`): dialogs, popovers, the mobile nav, selected rows.
 - **Border** (`#35404f` / `#dde2e9`): 1px hairlines only.
 - **Foreground** (`#edf1f5` / `#293440`): primary text.
-- **Muted** (`#aebac8` / `#69717a`): secondary text, metadata, counts. Use it at full strength on small text, never `text-muted/70`.
+- **Muted** (`#aebac8` / `#5e666f`): secondary text, metadata, counts. Use it at full strength on small text, never `text-muted/70`.
 
 ### Named Rules
 **The Signal Rule.** Priority colors are status, read at a glance across a list: urgency, priority, completion. Never use them for backgrounds, decorative borders or mood. A new color must carry a signal role of its own.
@@ -150,7 +150,7 @@ Each step is a Tailwind token in `src/web/styles.css` (`@theme --text-*`). Use t
 - **Lead** (`text-lead`, 17px mobile, 19px desktop): the Now bar's focused task.
 - **Heading** (`text-heading`, 15px, 500): dialog section headers and sidebar nav rows.
 - **Body** (`text-sm`, 14px): task titles, rows, form fields.
-- **Label** (`text-xs`, 12px mobile, 13px desktop): row metadata, counts, dates, and uppercase section labels. This is the minimum size for content text.
+- **Label** (`text-xs`, 12px mobile, 13px desktop): row metadata, counts, dates, and section labels (semibold, sentence case, never uppercase). This is the minimum size for content text.
 - **Micro** (`text-micro`, 10px): mobile bottom-nav captions only, where space is fixed and each caption sits under an icon.
 
 ### Named Rules

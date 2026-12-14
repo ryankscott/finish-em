@@ -60,6 +60,7 @@ import {
 import { waitingSection } from "../lib/waiting-on";
 import { useUi } from "../state/ui";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { Kbd } from "./Kbd";
 
 function NavLink({
 	to,
@@ -68,6 +69,8 @@ function NavLink({
 	count,
 	alert,
 	active,
+	isDrawer,
+	shortcut,
 }: {
 	to: string;
 	icon: React.ReactNode;
@@ -77,14 +80,16 @@ function NavLink({
 	alert?: boolean;
 	active: boolean;
 	isDrawer?: boolean;
+	shortcut?: string;
 }) {
 	return (
 		<Link
 			to={to}
 			aria-label={label}
 			aria-current={active ? "page" : undefined}
+			aria-keyshortcuts={shortcut}
 			className={cn(
-				"relative flex items-center gap-2.5 rounded-xl text-heading",
+				"group relative flex items-center gap-2.5 rounded-xl text-heading",
 				"px-3",
 				// The drawer is a touch surface with no hover state, so rows get
 				// a real tap target instead of the dense desktop row height.
@@ -94,6 +99,11 @@ function NavLink({
 		>
 			{icon}
 			<span className="truncate">{label}</span>
+			{shortcut && !isDrawer ? (
+				<Kbd className="ml-auto opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
+					{shortcut}
+				</Kbd>
+			) : null}
 			{count !== undefined && count > 0 ? (
 				<span
 					className={cn(
@@ -402,6 +412,7 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 				to="/today"
 				icon={<Sun className={iconClass} />}
 				label="Today"
+				shortcut="1"
 				count={committedTasks.length + unplannedOverdueCount}
 				active={pathname === "/today" || pathname === "/"}
 				isDrawer={isDrawer}
@@ -410,6 +421,7 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 				to="/inbox"
 				icon={<Inbox className={iconClass} />}
 				label="Inbox"
+				shortcut="2"
 				count={inboxCount}
 				active={pathname === "/inbox"}
 				isDrawer={isDrawer}
@@ -418,6 +430,7 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 				to="/planning"
 				icon={<CalendarDays className={iconClass} />}
 				label="Planning"
+				shortcut="3"
 				active={pathname === "/planning"}
 				isDrawer={isDrawer}
 			/>
@@ -425,6 +438,7 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 				to="/waiting"
 				icon={<Hourglass className={iconClass} />}
 				label="Waiting on"
+				shortcut="4"
 				count={waitingCount}
 				active={pathname === "/waiting"}
 				isDrawer={isDrawer}
@@ -433,6 +447,7 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 				to="/completed"
 				icon={<CheckCircle2 className={iconClass} />}
 				label="Completed"
+				shortcut="5"
 				active={pathname === "/completed"}
 				isDrawer={isDrawer}
 			/>
@@ -512,7 +527,7 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 				/>
 			</details>
 			<Separator className="my-4 opacity-50" />
-			<div className="mb-1 flex items-center px-3 text-xs font-semibold tracking-wide text-muted uppercase">
+			<div className="mb-1 flex items-center px-3 text-xs font-semibold text-muted">
 				<span>Projects</span>
 				<button
 					type="button"

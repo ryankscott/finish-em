@@ -303,7 +303,7 @@ export function CalendarView() {
 
 						{columns[0].tasks.length > 0 ? (
 							<div className="flex flex-col gap-1">
-								<span className="px-1 text-xs font-semibold uppercase tracking-wide text-muted">
+								<span className="px-1 text-xs font-semibold text-muted">
 									Due today
 								</span>
 								{columns[0].tasks.map((task) => (

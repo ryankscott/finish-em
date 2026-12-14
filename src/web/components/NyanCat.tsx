@@ -30,21 +30,26 @@ export function NyanCat({ progress }: { progress: number }) {
 	return (
 		<div className="relative h-4 w-full overflow-hidden">
 			<div
-				className="absolute inset-y-0 left-0 transition-[width] duration-700 ease-out"
-				style={{ width: `${clamped * 100}%`, backgroundImage: RAINBOW_TICK }}
+				className="absolute inset-0 origin-left transition-transform duration-700 ease-out motion-reduce:transition-none"
+				style={{
+					transform: `scaleX(${clamped})`,
+					backgroundImage: RAINBOW_TICK,
+				}}
 				aria-hidden="true"
 			/>
 			<div
 				className={cn(
-					"absolute top-1/2 -translate-y-1/2 transition-[left] duration-700 ease-out",
+					"absolute inset-0 transition-transform duration-700 ease-out motion-reduce:transition-none",
 					atGoal && "animate-nyan-glow",
 				)}
-				style={{ left: `calc(${clamped * 100}% - ${CAT_DISPLAY_W / 2}px)` }}
+				style={{ transform: `translateX(${clamped * 100}%)` }}
 				role="img"
 				aria-label="Nyan cat"
 			>
 				<div
+					className="absolute top-1/2 -translate-y-1/2"
 					style={{
+						left: -CAT_DISPLAY_W / 2,
 						width: CAT_DISPLAY_W,
 						height: CAT_DISPLAY_H,
 						backgroundImage: "url(/nyan-cat.gif)",
