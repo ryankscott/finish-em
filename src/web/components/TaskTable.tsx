@@ -2,8 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	ArrowDown,
 	ArrowUp,
+	ArrowUpRight,
 	Columns3,
-	PanelRightOpen,
 	Trash2,
 	X,
 } from "lucide-react";
@@ -514,9 +514,10 @@ function CellDisplay({
 					onClick={onOpen}
 					aria-label={`Open ${task.title}`}
 					title="Open task"
-					className="flex size-10 shrink-0 items-center md:size-8 justify-center rounded-lg text-muted opacity-60 hover:bg-surface hover:text-foreground hover:opacity-100 focus-visible:opacity-100"
+					className="flex h-10 shrink-0 items-center gap-1 rounded-lg border border-border px-2.5 text-xs text-muted hover:border-accent hover:text-foreground md:h-7"
 				>
-					<PanelRightOpen className="size-4" />
+					Open
+					<ArrowUpRight className="size-3.5" />
 				</button>
 			</div>
 		);
