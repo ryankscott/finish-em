@@ -1,5 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Columns3, Trash2, X } from "lucide-react";
+import {
+	ArrowDown,
+	ArrowUp,
+	Columns3,
+	PanelRightOpen,
+	Trash2,
+	X,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -28,10 +35,9 @@ import {
 	parsePrefs,
 	sortTasks,
 } from "../lib/list-view";
-import { useProjects, useTasks } from "../lib/queries";
+import { useProjects } from "../lib/queries";
 import { recordUndo, useUndo } from "../lib/undo";
 import { useUi } from "../state/ui";
-import { ViewTitle } from "./SimpleViews";
 
 const PREFS_KEY = "finish-em:list-view";
 const columnsKey = ["tasks", "list-columns"] as const;
@@ -46,10 +52,19 @@ function loadPrefs(): ListPrefs {
 }
 
 const control =
-	"h-9 rounded-xl border border-border bg-surface-raised px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent";
+	"h-10 md:h-9 rounded-xl border border-border bg-surface-raised px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent";
 
-/** Spreadsheet-style view of every task: sort, filter, group, custom columns, bulk edit. */
-export function ListView() {
+/**
+ * The list (table) presentation of a set of tasks: sort, filter, group, custom
+ * columns, inline and bulk edit. Each view decides which tasks it passes in.
+ */
+export function TaskTable({
+	tasks,
+	emptyMessage = "No tasks",
+}: {
+	tasks: Task[];
+	emptyMessage?: string;
+}) {
 	const queryClient = useQueryClient();
 	const { openTaskEditor } = useUi();
 	const { undoLast } = useUndo();
@@ -66,9 +81,6 @@ export function ListView() {
 		} catch {}
 	}, [prefs]);
 
-	const { data: tasks = [] } = useTasks(
-		prefs.showDone ? {} : { status: "open" },
-	);
 	const { data: projects = [] } = useProjects();
 	const { data: customColumns = [] } = useQuery({
 		queryKey: columnsKey,
@@ -203,17 +215,24 @@ export function ListView() {
 					: { key, dir: 1 },
 		}));
 
+	if (tasks.length === 0) {
+		return (
+			<div className="px-4 py-8 text-center text-sm text-muted">
+				{emptyMessage}
+			</div>
+		);
+	}
+
 	return (
 		<>
-			<ViewTitle title="List" count={shown.length} />
-			<div className="workspace-page !max-w-none !py-0 flex flex-wrap items-center gap-2 pb-3">
+			<div className="flex flex-wrap items-center gap-2 pt-1 pb-3">
 				<input
 					type="search"
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
 					placeholder="Filter tasks"
 					aria-label="Filter tasks"
-					className={`${control} min-w-48 flex-1 text-base md:text-sm`}
+					className={`${control} basis-full text-base sm:basis-auto sm:flex-1 md:text-sm`}
 				/>
 				<select
 					aria-label="Group by"
@@ -227,17 +246,6 @@ export function ListView() {
 					<option value="project">Group: Project</option>
 					<option value="priority">Group: Priority</option>
 					<option value="status">Group: Status</option>
-				</select>
-				<select
-					aria-label="Show"
-					value={prefs.showDone ? "all" : "open"}
-					onChange={(e) =>
-						setPrefs((p) => ({ ...p, showDone: e.target.value === "all" }))
-					}
-					className={control}
-				>
-					<option value="open">Open only</option>
-					<option value="all">Open and done</option>
 				</select>
 				<ColumnsMenu
 					columns={columns}
@@ -254,25 +262,27 @@ export function ListView() {
 				/>
 			</div>
 
-			<div className="workspace-page !max-w-none !pt-0">
+			<div className="pb-6">
 				<div className="overflow-x-auto rounded-xl border border-border bg-surface">
 					<table className="w-full border-collapse text-sm">
 						<thead>
 							<tr className="bg-surface-raised text-left text-muted">
-								<th className="w-10 border-b border-border px-3">
-									<input
-										type="checkbox"
-										aria-label="Select all"
-										checked={allSelected}
-										onChange={() =>
-											setSelected(
-												allSelected
-													? new Set()
-													: new Set(shown.map((t) => t.id)),
-											)
-										}
-										className="size-4 accent-[var(--color-accent)]"
-									/>
+								<th className="w-10 border-b border-border px-1">
+									<label className="flex size-10 cursor-pointer items-center justify-center">
+										<input
+											type="checkbox"
+											aria-label="Select all"
+											checked={allSelected}
+											onChange={() =>
+												setSelected(
+													allSelected
+														? new Set()
+														: new Set(shown.map((t) => t.id)),
+												)
+											}
+											className="size-4 accent-[var(--color-accent)]"
+										/>
+									</label>
 								</th>
 								{visible.map((col) => (
 									<th
@@ -320,14 +330,16 @@ export function ListView() {
 													: "hover:bg-surface-raised"
 											}
 										>
-											<td className="border-b border-border px-3">
-												<input
-													type="checkbox"
-													aria-label={`Select ${task.title}`}
-													checked={selected.has(task.id)}
-													onChange={() => toggle(task.id)}
-													className="size-4 accent-[var(--color-accent)]"
-												/>
+											<td className="border-b border-border px-1">
+												<label className="flex size-10 cursor-pointer items-center justify-center">
+													<input
+														type="checkbox"
+														aria-label={`Select ${task.title}`}
+														checked={selected.has(task.id)}
+														onChange={() => toggle(task.id)}
+														className="size-4 accent-[var(--color-accent)]"
+													/>
+												</label>
 											</td>
 											{visible.map((col) => (
 												<td
@@ -368,7 +380,7 @@ export function ListView() {
 										colSpan={visible.length + 1}
 										className="px-3 py-8 text-center text-muted"
 									>
-										No tasks match.
+										{tasks.length ? "No tasks match the filter." : emptyMessage}
 									</td>
 								</tr>
 							) : null}
@@ -493,16 +505,18 @@ function CellDisplay({
 				<button
 					type="button"
 					onClick={onEdit}
-					className={`min-w-40 flex-1 truncate text-left ${task.status === "completed" ? "text-muted line-through" : ""}`}
+					className={`min-h-10 min-w-40 flex-1 truncate text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent rounded-md ${task.status === "completed" ? "text-muted line-through" : ""}`}
 				>
 					{content}
 				</button>
 				<button
 					type="button"
 					onClick={onOpen}
-					className="text-xs text-muted hover:text-foreground"
+					aria-label={`Open ${task.title}`}
+					title="Open task"
+					className="flex size-10 shrink-0 items-center md:size-8 justify-center rounded-lg text-muted opacity-60 hover:bg-surface hover:text-foreground hover:opacity-100 focus-visible:opacity-100"
 				>
-					Open
+					<PanelRightOpen className="size-4" />
 				</button>
 			</div>
 		);
@@ -512,7 +526,7 @@ function CellDisplay({
 			type="button"
 			onClick={onEdit}
 			disabled={!col.editable}
-			className="block w-full min-w-16 text-left disabled:cursor-default"
+			className="block min-h-10 w-full min-w-16 text-left disabled:cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent rounded-md"
 		>
 			{content}
 		</button>
@@ -743,7 +757,7 @@ function ColumnsMenu({
 	return (
 		<Popover>
 			<PopoverTrigger asChild>
-				<Button variant="outline" size="sm">
+				<Button variant="outline" size="sm" className="h-10 md:h-9">
 					<Columns3 className="size-4" /> Columns
 				</Button>
 			</PopoverTrigger>

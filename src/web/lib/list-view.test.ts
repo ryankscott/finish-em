@@ -9,6 +9,7 @@ import {
 	groupTasks,
 	indexValues,
 	parsePrefs,
+	parseViewMode,
 	sortTasks,
 } from "./list-view";
 
@@ -102,5 +103,11 @@ describe("list view helpers", () => {
 			group: "",
 			sort: { key: "title", dir: -1 },
 		});
+	});
+
+	it("defaults the view mode to cards", () => {
+		expect(parseViewMode("list")).toBe("list");
+		expect(parseViewMode(null)).toBe("cards");
+		expect(parseViewMode("grid")).toBe("cards");
 	});
 });

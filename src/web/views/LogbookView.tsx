@@ -100,6 +100,7 @@ export function LogbookView() {
 								tasks={group.tasks}
 								emptyMessage=""
 								showProject={true}
+								allowTable={false}
 							/>
 						</div>
 					))

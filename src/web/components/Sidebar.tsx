@@ -35,7 +35,6 @@ import {
 	Settings,
 	Star,
 	Sun,
-	Table2,
 	Trash2,
 } from "lucide-react";
 import { useId, useState } from "react";
@@ -464,13 +463,6 @@ export function Sidebar({ variant = "rail" }: { variant?: "rail" | "drawer" }) {
 					<ChevronRight className="size-3.5 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
 					More views
 				</summary>
-				<NavLink
-					to="/list"
-					icon={<Table2 className={iconClass} />}
-					label="List"
-					active={pathname === "/list"}
-					isDrawer={isDrawer}
-				/>
 				<NavLink
 					to="/calendar"
 					icon={<CalendarClock className={iconClass} />}

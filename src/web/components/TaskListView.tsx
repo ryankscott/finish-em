@@ -7,9 +7,12 @@ import type { Task } from "@/server/types";
 import { formatMinutes } from "../lib/day-plan";
 import { useHotkeyScope } from "../lib/hotkeys";
 import { useProjects, useTaskMutations } from "../lib/queries";
+import { useViewMode } from "../lib/view-mode";
 import { useUi } from "../state/ui";
 import { type LinkChoice, LinkPickerDialog } from "./LinkPickerDialog";
 import { TaskRow } from "./TaskRow";
+import { TaskTable } from "./TaskTable";
+import { ViewModeSlot } from "./ViewModeToggle";
 
 type VisibleRow = {
 	task: Task;
@@ -18,12 +21,37 @@ type VisibleRow = {
 	expanded: boolean;
 };
 
+type TaskListProps = Parameters<typeof TaskCards>[0] & {
+	/** Off for views where a table makes no sense (Logbook days, Deleted). */
+	allowTable?: boolean;
+};
+
+/** Every view's task list: cards, or a table when the user picks List. */
+export function TaskListView({ allowTable = true, ...props }: TaskListProps) {
+	const mode = useViewMode();
+	if (!allowTable) return <TaskCards {...props} />;
+	if (mode === "list") {
+		return (
+			<>
+				<ViewModeSlot />
+				<TaskTable tasks={props.tasks} emptyMessage={props.emptyMessage} />
+			</>
+		);
+	}
+	return (
+		<>
+			<ViewModeSlot />
+			<TaskCards {...props} />
+		</>
+	);
+}
+
 /**
  * Shared keyboard-driven task list. Nests subtasks under parents that are
  * present in the same result set; orphan subtasks render at the top level,
  * matching the TUI.
  */
-export function TaskListView({
+function TaskCards({
 	tasks,
 	emptyMessage = "No tasks",
 	showProject = true,
