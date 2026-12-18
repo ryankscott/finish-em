@@ -15,6 +15,7 @@ import { HotkeyProvider } from "./lib/hotkeys";
 import { registerServiceWorker } from "./lib/push";
 import { UiProvider } from "./state/ui";
 import { CalendarView } from "./views/CalendarView";
+import { ListView } from "./views/ListView";
 import { LogbookView } from "./views/LogbookView";
 import { PlanningView } from "./views/PlanningView";
 import { RemindersView } from "./views/RemindersView";
@@ -94,6 +95,11 @@ const routes = [
 		getParentRoute: () => rootRoute,
 		path: "/waiting",
 		component: WaitingOnView,
+	}),
+	createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/list",
+		component: ListView,
 	}),
 	createRoute({
 		getParentRoute: () => rootRoute,

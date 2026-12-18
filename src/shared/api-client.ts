@@ -6,12 +6,15 @@ import type {
 	CompletionLog,
 	DayLog,
 	Goal,
+	ListColumn,
+	ListColumnType,
 	Person,
 	Project,
 	ProjectResourceInput,
 	Reminder,
 	Task,
 	TaskCheckin,
+	TaskFieldValue,
 } from "../server/types";
 
 export type TaskQuery = {
@@ -101,6 +104,24 @@ export type ApiClient = {
 		input: { name?: string; handle?: string | null },
 	) => Promise<Person>;
 	deletePerson: (personId: number) => Promise<void>;
+	listColumns: () => Promise<ListColumn[]>;
+	createColumn: (input: {
+		name: string;
+		type: ListColumnType;
+		options?: string[];
+	}) => Promise<ListColumn>;
+	updateColumn: (
+		columnId: number,
+		input: { name?: string; options?: string[] },
+	) => Promise<ListColumn>;
+	deleteColumn: (columnId: number) => Promise<void>;
+	listFieldValues: () => Promise<TaskFieldValue[]>;
+	/** Sets one custom field on many tasks; an empty value clears it. */
+	setFieldValues: (input: {
+		taskIds: number[];
+		columnId: number;
+		value: string;
+	}) => Promise<void>;
 	listCheckins: (taskId: number) => Promise<TaskCheckin[]>;
 	addCheckin: (
 		taskId: number,

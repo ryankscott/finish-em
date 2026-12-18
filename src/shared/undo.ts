@@ -39,6 +39,14 @@ export type UndoRecord =
 	  }
 	| { kind: "reminder_create"; reminderId: number; label: string }
 	| {
+			kind: "field_set";
+			label: string;
+			columnId: number;
+			/** Previous value per task; "" means the field was empty. */
+			before: { taskId: number; value: string }[];
+	  }
+	| { kind: "batch"; label: string; records: UndoRecord[] }
+	| {
 			kind: "reminder_delete";
 			label: string;
 			taskId: number;
@@ -117,5 +125,18 @@ export async function executeUndo(
 		case "reminder_delete":
 			await api.createReminder(record.taskId, { remindAt: record.remindAt });
 			return "Restored reminder";
+		case "field_set": {
+			const byValue = new Map<string, number[]>();
+			for (const { taskId, value } of record.before) {
+				byValue.set(value, [...(byValue.get(value) ?? []), taskId]);
+			}
+			for (const [value, taskIds] of byValue) {
+				await api.setFieldValues({ taskIds, columnId: record.columnId, value });
+			}
+			return `Reverted ${record.label}`;
+		}
+		case "batch":
+			await Promise.all(record.records.map((r) => executeUndo(api, r)));
+			return `Undid ${record.label}`;
 	}
 }
