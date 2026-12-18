@@ -37,7 +37,13 @@ export function ViewTitle({
 				{count !== undefined ? (
 					<span className="text-xs text-muted">{count}</span>
 				) : null}
-				{action ? <div className="ml-auto self-center">{action}</div> : null}
+				{/* TaskListView portals its Cards/List toggle in here. */}
+				<div
+					data-view-actions
+					className="ml-auto flex items-center gap-2 self-center"
+				>
+					{action}
+				</div>
 			</div>
 			<Separator />
 		</div>
@@ -247,7 +253,12 @@ export function DeletedView() {
 	return (
 		<>
 			<ViewTitle title="Deleted" count={tasks.length} />
-			<TaskListView tasks={tasks} emptyMessage="Trash is empty" deletedView />
+			<TaskListView
+				tasks={tasks}
+				emptyMessage="Trash is empty"
+				deletedView
+				allowTable={false}
+			/>
 		</>
 	);
 }

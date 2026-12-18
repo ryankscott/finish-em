@@ -189,14 +189,12 @@ export type ListPrefs = {
 	hidden: string[];
 	sort: SortState;
 	group: GroupKey;
-	showDone: boolean;
 };
 
 export const DEFAULT_PREFS: ListPrefs = {
 	hidden: DEFAULT_HIDDEN,
 	sort: { key: "dueAt", dir: 1 },
 	group: "",
-	showDone: false,
 };
 
 export function parsePrefs(raw: string | null): ListPrefs {
@@ -214,9 +212,14 @@ export function parsePrefs(raw: string | null): ListPrefs {
 			group: ["", "project", "priority", "status"].includes(String(p.group))
 				? (p.group as GroupKey)
 				: "",
-			showDone: Boolean(p.showDone),
 		};
 	} catch {
 		return DEFAULT_PREFS;
 	}
+}
+
+export type ViewMode = "cards" | "list";
+
+export function parseViewMode(raw: string | null): ViewMode {
+	return raw === "list" ? "list" : "cards";
 }
