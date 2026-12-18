@@ -17,6 +17,7 @@ import { sendWebPush, type VapidConfig } from "@/server/push/web-push";
 import { bumpVersion, getVersion } from "@/server/repos/change-version";
 import * as dayLogRepo from "@/server/repos/day-log";
 import * as goalRepo from "@/server/repos/goals";
+import * as listColumnRepo from "@/server/repos/list-columns";
 import * as peopleRepo from "@/server/repos/people";
 import * as projectRepo from "@/server/repos/projects";
 import * as pushRepo from "@/server/repos/push-subscriptions";
@@ -56,6 +57,9 @@ import {
 	healthSchema,
 	idParamSchema,
 	linkEventSchema,
+	listColumnCreateSchema,
+	listColumnSchema,
+	listColumnUpdateSchema,
 	loginSchema,
 	personCreateSchema,
 	personSchema,
@@ -79,6 +83,8 @@ import {
 	settingsSchema,
 	settingsUpdateSchema,
 	taskCreateSchema,
+	taskFieldValueSchema,
+	taskFieldValueSetSchema,
 	taskQuerySchema,
 	taskSchema,
 	taskUpdateSchema,
@@ -672,6 +678,104 @@ export function createApp({ resolveDb, getSecret, getVapid }: AppOptions) {
 			const task = await taskRepo.linkTaskToEvent(c.get("db"), id, eventUid);
 			if (!task) throw new NotFoundError(`Task ${id} not found`);
 			return c.json(task, 200);
+		},
+	);
+
+	// List view custom columns
+	app.openapi(
+		createRoute({
+			method: "get",
+			path: "/api/list-columns",
+			responses: jsonResponse(listColumnSchema.array(), "Custom columns"),
+		}),
+		async (c) => c.json(await listColumnRepo.listColumns(c.get("db")), 200),
+	);
+
+	app.openapi(
+		createRoute({
+			method: "post",
+			path: "/api/list-columns",
+			request: {
+				body: {
+					content: { "application/json": { schema: listColumnCreateSchema } },
+				},
+			},
+			responses: jsonResponse(listColumnSchema, "Created column"),
+		}),
+		async (c) =>
+			c.json(
+				await listColumnRepo.createColumn(c.get("db"), c.req.valid("json")),
+				200,
+			),
+	);
+
+	app.openapi(
+		createRoute({
+			method: "patch",
+			path: "/api/list-columns/{id}",
+			request: {
+				params: idParamSchema,
+				body: {
+					content: { "application/json": { schema: listColumnUpdateSchema } },
+				},
+			},
+			responses: jsonResponse(listColumnSchema, "Updated column"),
+		}),
+		async (c) => {
+			const { id } = c.req.valid("param");
+			const column = await listColumnRepo.updateColumn(
+				c.get("db"),
+				id,
+				c.req.valid("json"),
+			);
+			if (!column) throw new NotFoundError(`Column ${id} not found`);
+			return c.json(column, 200);
+		},
+	);
+
+	app.openapi(
+		createRoute({
+			method: "delete",
+			path: "/api/list-columns/{id}",
+			request: { params: idParamSchema },
+			responses: jsonResponse(emptySchema, "Deleted"),
+		}),
+		async (c) => {
+			await listColumnRepo.deleteColumn(c.get("db"), c.req.valid("param").id);
+			return c.json({}, 200);
+		},
+	);
+
+	app.openapi(
+		createRoute({
+			method: "get",
+			path: "/api/list-values",
+			responses: jsonResponse(
+				taskFieldValueSchema.array(),
+				"Every custom field value on live tasks",
+			),
+		}),
+		async (c) => c.json(await listColumnRepo.listFieldValues(c.get("db")), 200),
+	);
+
+	app.openapi(
+		createRoute({
+			method: "put",
+			path: "/api/list-values",
+			request: {
+				body: {
+					content: { "application/json": { schema: taskFieldValueSetSchema } },
+				},
+			},
+			responses: jsonResponse(emptySchema, "Set one field on many tasks"),
+		}),
+		async (c) => {
+			const input = c.req.valid("json");
+			if (!(await listColumnRepo.getColumn(c.get("db"), input.columnId))) {
+				throw new NotFoundError(`Column ${input.columnId} not found`);
+			}
+			await listColumnRepo.setFieldValues(c.get("db"), input);
+			return c.json({}, 200);
 		},
 	);
 

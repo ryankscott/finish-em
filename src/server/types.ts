@@ -70,6 +70,25 @@ export type Task = {
 
 export type DelegateStatus = "delegated" | "review";
 
+export type ListColumnType = "text" | "number" | "select" | "check";
+
+export type ListColumn = {
+	id: number;
+	name: string;
+	type: ListColumnType;
+	/** Option labels for a `select` column. */
+	options: string[];
+	position: number;
+	createdAt: string;
+	updatedAt: string;
+};
+
+export type TaskFieldValue = {
+	taskId: number;
+	columnId: number;
+	value: string;
+};
+
 export type Person = {
 	id: number;
 	name: string;

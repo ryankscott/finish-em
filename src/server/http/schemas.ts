@@ -211,6 +211,56 @@ export const taskUpdateSchema = z
 	})
 	.openapi("TaskUpdate");
 
+export const listColumnTypeSchema = z.enum([
+	"text",
+	"number",
+	"select",
+	"check",
+]);
+
+export const listColumnSchema = z
+	.object({
+		id: z.number().int(),
+		name: z.string(),
+		type: listColumnTypeSchema,
+		options: z.array(z.string()),
+		position: z.number().int(),
+		createdAt: z.string(),
+		updatedAt: z.string(),
+	})
+	.openapi("ListColumn");
+
+export const listColumnCreateSchema = z
+	.object({
+		name: z.string().trim().min(1),
+		type: listColumnTypeSchema,
+		options: z.array(z.string()).optional(),
+	})
+	.openapi("ListColumnCreate");
+
+export const listColumnUpdateSchema = z
+	.object({
+		name: z.string().trim().min(1).optional(),
+		options: z.array(z.string()).optional(),
+	})
+	.openapi("ListColumnUpdate");
+
+export const taskFieldValueSchema = z
+	.object({
+		taskId: z.number().int(),
+		columnId: z.number().int(),
+		value: z.string(),
+	})
+	.openapi("TaskFieldValue");
+
+export const taskFieldValueSetSchema = z
+	.object({
+		taskIds: z.array(z.number().int()).min(1).max(500),
+		columnId: z.number().int(),
+		value: z.string(),
+	})
+	.openapi("TaskFieldValueSet");
+
 export const personSchema = z
 	.object({
 		id: z.number().int(),

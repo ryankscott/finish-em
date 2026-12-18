@@ -103,6 +103,17 @@ export function createHttpApi(fetchFn: FetchLike, baseUrl = ""): ApiClient {
 		deletePerson: async (personId) => {
 			await request("DELETE", `/api/people/${personId}`);
 		},
+		listColumns: () => request("GET", "/api/list-columns"),
+		createColumn: (input) => request("POST", "/api/list-columns", input),
+		updateColumn: (columnId, input) =>
+			request("PATCH", `/api/list-columns/${columnId}`, input),
+		deleteColumn: async (columnId) => {
+			await request("DELETE", `/api/list-columns/${columnId}`);
+		},
+		listFieldValues: () => request("GET", "/api/list-values"),
+		setFieldValues: async (input) => {
+			await request("PUT", "/api/list-values", input);
+		},
 		listCheckins: (taskId) => request("GET", `/api/tasks/${taskId}/checkins`),
 		addCheckin: (taskId, input) =>
 			request("POST", `/api/tasks/${taskId}/checkins`, input),

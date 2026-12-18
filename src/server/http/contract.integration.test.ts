@@ -523,3 +523,64 @@ describe("openapi document", () => {
 		});
 	});
 });
+
+describe("list view custom columns", () => {
+	it("creates columns, sets values in bulk, clears and cascades", async () => {
+		const api = makeClient();
+		const project = (await api.listProjects())[0];
+		const a = await api.createTask({ projectId: project.id, title: "A" });
+		const b = await api.createTask({ projectId: project.id, title: "B" });
+
+		const energy = await api.createColumn({
+			name: "Energy",
+			type: "select",
+			options: ["High", " Low ", "High", ""],
+		});
+		expect(energy.options).toEqual(["High", "Low"]);
+		const est = await api.createColumn({ name: "Estimate", type: "number" });
+		expect((await api.listColumns()).map((c) => c.id)).toEqual([
+			energy.id,
+			est.id,
+		]);
+
+		await api.setFieldValues({
+			taskIds: [a.id, b.id],
+			columnId: energy.id,
+			value: "High",
+		});
+		await api.setFieldValues({ taskIds: [a.id], columnId: est.id, value: "3" });
+		await api.setFieldValues({
+			taskIds: [b.id],
+			columnId: energy.id,
+			value: "Low",
+		});
+		await api.setFieldValues({ taskIds: [a.id], columnId: est.id, value: "" });
+
+		const values = await api.listFieldValues();
+		expect(values).toHaveLength(2);
+		expect(values).toContainEqual({
+			taskId: b.id,
+			columnId: energy.id,
+			value: "Low",
+		});
+
+		await api.deleteTask(a.id);
+		expect(await api.listFieldValues()).toEqual([
+			{ taskId: b.id, columnId: energy.id, value: "Low" },
+		]);
+
+		await api.updateColumn(energy.id, { name: "Effort" });
+		await api.deleteColumn(energy.id);
+		expect(await api.listFieldValues()).toEqual([]);
+		expect((await api.listColumns()).map((c) => c.name)).toEqual(["Estimate"]);
+	});
+
+	it("rejects values for an unknown column", async () => {
+		const api = makeClient();
+		const project = (await api.listProjects())[0];
+		const a = await api.createTask({ projectId: project.id, title: "A" });
+		await expect(
+			api.setFieldValues({ taskIds: [a.id], columnId: 999, value: "x" }),
+		).rejects.toThrow("not found");
+	});
+});
