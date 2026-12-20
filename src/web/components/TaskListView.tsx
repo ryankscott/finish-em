@@ -1,18 +1,20 @@
 import { startOfDay } from "date-fns";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ensureScheme, toDisplaySegments } from "@/lib/task-links";
 import type { Task } from "@/server/types";
 
+import { useCardSort } from "../lib/card-sort";
 import { formatMinutes } from "../lib/day-plan";
 import { useHotkeyScope } from "../lib/hotkeys";
+import { buildColumns, sortTasks } from "../lib/list-view";
 import { useProjects, useTaskMutations } from "../lib/queries";
 import { useViewMode } from "../lib/view-mode";
 import { useUi } from "../state/ui";
 import { type LinkChoice, LinkPickerDialog } from "./LinkPickerDialog";
 import { TaskRow } from "./TaskRow";
 import { TaskTable } from "./TaskTable";
-import { ViewModeSlot } from "./ViewModeToggle";
+import { CardSortControl, ViewModeSlot } from "./ViewModeToggle";
 
 type VisibleRow = {
 	task: Task;
@@ -40,10 +42,22 @@ export function TaskListView({ allowTable = true, ...props }: TaskListProps) {
 	}
 	return (
 		<>
-			<ViewModeSlot />
-			<TaskCards {...props} />
+			<ViewModeSlot>
+				<CardSortControl />
+			</ViewModeSlot>
+			<SortedCards {...props} />
 		</>
 	);
+}
+
+function SortedCards(props: Parameters<typeof TaskCards>[0]) {
+	const sort = useCardSort();
+	const { data: projects = [] } = useProjects();
+	const tasks = useMemo(() => {
+		const col = buildColumns(projects, []).find((c) => c.key === sort.key);
+		return sortTasks(props.tasks, col, sort.dir, new Map());
+	}, [props.tasks, projects, sort]);
+	return <TaskCards {...props} tasks={tasks} />;
 }
 
 /**
@@ -58,7 +72,6 @@ function TaskCards({
 	deletedView = false,
 	defaultProjectId,
 	disableOpenLink = false,
-	sectionLabels,
 	dimUnfocused = false,
 }: {
 	tasks: Task[];
@@ -67,12 +80,6 @@ function TaskCards({
 	deletedView?: boolean;
 	defaultProjectId?: number;
 	disableOpenLink?: boolean;
-	/**
-	 * Task id -> heading rendered immediately above that task. Lets a caller
-	 * split one list into labelled groups without splitting it into separate
-	 * TaskListViews, which would give each group its own keyboard cursor.
-	 */
-	sectionLabels?: Map<number, string>;
 	/**
 	 * Fade every row while one task is being worked on. Fades rather than hides,
 	 * because hiding rows would move the keyboard cursor out from under the user.
@@ -282,8 +289,6 @@ function TaskCards({
 				className="task-list flex w-full min-w-0 flex-col"
 			>
 				{rows.map((row, index) => {
-					const heading =
-						row.depth === 0 ? sectionLabels?.get(row.task.id) : undefined;
 					// While one task is in progress, everything else recedes. The row
 					// being worked on stays at full strength.
 					const dimmed =
@@ -291,31 +296,24 @@ function TaskCards({
 							? "opacity-50 transition-opacity"
 							: undefined;
 					return (
-						<Fragment key={row.task.id}>
-							{heading ? (
-								<span className="mt-4 py-3 text-xs font-medium text-muted first:mt-0">
-									{heading}
-								</span>
-							) : null}
-							<div className={dimmed}>
-								<TaskRow
-									task={row.task}
-									project={projectById.get(row.task.projectId)}
-									selected={index === clampedIndex}
-									depth={row.depth}
-									hasSubtasks={row.hasSubtasks}
-									expanded={row.expanded}
-									showProject={showProject}
-									onOpen={() => {
-										// Keep the keyboard cursor in sync with what was tapped, so a
-										// later hotkey acts on the row the user just touched.
-										setSelectedIndex(index);
-										ui.openTaskEditor(row.task);
-									}}
-									onToggleExpand={() => toggleExpanded(row.task.id)}
-								/>
-							</div>
-						</Fragment>
+						<div key={row.task.id} className={dimmed}>
+							<TaskRow
+								task={row.task}
+								project={projectById.get(row.task.projectId)}
+								selected={index === clampedIndex}
+								depth={row.depth}
+								hasSubtasks={row.hasSubtasks}
+								expanded={row.expanded}
+								showProject={showProject}
+								onOpen={() => {
+									// Keep the keyboard cursor in sync with what was tapped, so a
+									// later hotkey acts on the row the user just touched.
+									setSelectedIndex(index);
+									ui.openTaskEditor(row.task);
+								}}
+								onToggleExpand={() => toggleExpanded(row.task.id)}
+							/>
+						</div>
 					);
 				})}
 			</div>

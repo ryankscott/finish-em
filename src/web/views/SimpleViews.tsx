@@ -68,7 +68,7 @@ export function TodayView() {
 		to: today.to,
 	});
 
-	const { tasks, sectionLabels, focused, next } = useMemo(() => {
+	const { tasks, focused, next } = useMemo(() => {
 		const overdue = dueTasks.filter((t) => isOverdueTask(t, now));
 		const dueToday = dueTasks.filter(
 			(t) => t.dueAt !== null && !isOverdueTask(t, now),
@@ -80,20 +80,6 @@ export function TodayView() {
 			unplannedOverdue,
 		} = partitionDay(committed, dueToday, overdue, now);
 
-		const labels = new Map<number, string>();
-		if (leftover.length > 0 && leftover[0].scheduledAt) {
-			labels.set(
-				leftover[0].id,
-				`Left over from ${format(new Date(leftover[0].scheduledAt), "EEE d MMM")}`,
-			);
-		}
-		if (unplannedDueToday.length > 0) {
-			labels.set(unplannedDueToday[0].id, "Due today, not planned");
-		}
-		if (unplannedOverdue.length > 0) {
-			labels.set(unplannedOverdue[0].id, "Deadline passed, not planned");
-		}
-
 		const ordered = [
 			...leftover,
 			...planned,
@@ -102,7 +88,6 @@ export function TodayView() {
 		];
 		return {
 			tasks: ordered,
-			sectionLabels: labels,
 			focused: ordered.find((t) => t.startedAt !== null) ?? null,
 			next: leftover[0] ?? planned[0] ?? null,
 		};
@@ -146,7 +131,6 @@ export function TodayView() {
 				emptyMessage={
 					onlyHeadline ? "Nothing else planned." : "Nothing planned."
 				}
-				sectionLabels={sectionLabels}
 				dimUnfocused={focused !== null}
 			/>
 			<button

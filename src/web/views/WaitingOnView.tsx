@@ -10,7 +10,7 @@ export function WaitingOnView() {
 		delegateStatus: "any",
 	});
 	const { data: people = [] } = usePeople();
-	const { tasks, labels, counts } = groupWaiting(delegated, people, new Date());
+	const { tasks, counts } = groupWaiting(delegated, people, new Date());
 
 	return (
 		<>
@@ -26,7 +26,6 @@ export function WaitingOnView() {
 			</div>
 			<TaskListView
 				tasks={tasks}
-				sectionLabels={labels}
 				emptyMessage="Nothing delegated. Open a task and choose Delegate to a person."
 			/>
 		</>
