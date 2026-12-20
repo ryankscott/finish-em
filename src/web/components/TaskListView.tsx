@@ -1,17 +1,13 @@
-import { startOfDay } from "date-fns";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
-import { ensureScheme, toDisplaySegments } from "@/lib/task-links";
 import type { Task } from "@/server/types";
 
 import { useCardSort } from "../lib/card-sort";
-import { formatMinutes } from "../lib/day-plan";
-import { useHotkeyScope } from "../lib/hotkeys";
 import { buildColumns, sortTasks } from "../lib/list-view";
-import { useProjects, useTaskMutations } from "../lib/queries";
+import { useProjects } from "../lib/queries";
+import { useTaskHotkeys } from "../lib/task-hotkeys";
 import { useViewMode } from "../lib/view-mode";
 import { useUi } from "../state/ui";
-import { type LinkChoice, LinkPickerDialog } from "./LinkPickerDialog";
+import { LinkPickerDialog } from "./LinkPickerDialog";
 import { TaskRow } from "./TaskRow";
 import { TaskTable } from "./TaskTable";
 import { CardSortControl, ViewModeSlot } from "./ViewModeToggle";
@@ -87,14 +83,6 @@ function TaskCards({
 	dimUnfocused?: boolean;
 }) {
 	const { data: projects = [] } = useProjects();
-	const {
-		completeTask,
-		deleteTask,
-		undeleteTask,
-		updateTask,
-		startTask,
-		stopTask,
-	} = useTaskMutations();
 	const ui = useUi();
 	const [selectedIndex, setSelectedIndex] = useState(0);
 	const [keyboardActive, setKeyboardActive] = useState(false);
@@ -103,7 +91,6 @@ function TaskCards({
 		setSelectedIndex(next);
 	};
 	const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
-	const [pickerLinks, setPickerLinks] = useState<LinkChoice[] | null>(null);
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	const projectById = useMemo(
@@ -155,120 +142,18 @@ function TaskCards({
 		});
 	};
 
-	const setEstimate = (minutes: number) => {
-		if (!selected) return;
-		updateTask.mutate(
-			{
-				taskId: selected.task.id,
-				input: { estimateMinutes: minutes },
-				before: selected.task,
+	const { pickerLinks, closePicker } = useTaskHotkeys({
+		tasks: rows.map((r) => r.task),
+		index: clampedIndex,
+		setIndex: moveSelection,
+		deletedView,
+		defaultProjectId,
+		disableOpenLink,
+		overrides: {
+			space: () => {
+				if (!selected?.hasSubtasks) return;
+				toggleExpanded(selected.task.id);
 			},
-			{
-				onSuccess: () => toast.success(`Estimated ${formatMinutes(minutes)}`),
-				onError: (err) => toast.error(err.message),
-			},
-		);
-	};
-
-	useHotkeyScope({
-		j: () => moveSelection((i) => Math.min(i + 1, rows.length - 1)),
-		arrowdown: () => moveSelection((i) => Math.min(i + 1, rows.length - 1)),
-		k: () => moveSelection((i) => Math.max(i - 1, 0)),
-		arrowup: () => moveSelection((i) => Math.max(i - 1, 0)),
-		g: () => moveSelection(0),
-		"shift+g": () => moveSelection(rows.length - 1),
-		space: () => {
-			if (!selected?.hasSubtasks) return;
-			toggleExpanded(selected.task.id);
-		},
-		x: () => {
-			if (!selected) return;
-			completeTask.mutate(selected.task, {
-				onSuccess: (task) =>
-					toast.success(
-						task.status === "completed" ? "Task completed" : "Task reopened",
-					),
-				onError: (err) => toast.error(err.message),
-			});
-		},
-		d: () => {
-			if (!selected) return;
-			deleteTask.mutate(selected.task, {
-				onSuccess: () => toast.success("Task deleted"),
-				onError: (err) => toast.error(err.message),
-			});
-		},
-		u: () => {
-			// Outside the Deleted view, fall through to the global undo handler.
-			if (!deletedView || !selected) return false;
-			undeleteTask.mutate(selected.task.id, {
-				onSuccess: () => toast.success("Task restored"),
-				onError: (err) => toast.error(err.message),
-			});
-		},
-		e: () => {
-			if (selected) ui.openTaskEditor(selected.task);
-		},
-		enter: () => {
-			if (selected) ui.openTaskEditor(selected.task);
-		},
-		s: () => {
-			if (selected) ui.openQuickAdd({ parentTask: selected.task });
-		},
-		a: () => {
-			ui.openQuickAdd({ projectId: defaultProjectId });
-		},
-		c: () => {
-			if (!selected) return;
-			// Commit to today from any list, so capturing in the Inbox and deciding
-			// to do it are one keystroke apart. This goes through updateTask rather
-			// than planDay because it appends one task without touching the day's
-			// existing order -- and because updateTask is already undoable.
-			updateTask.mutate(
-				{
-					taskId: selected.task.id,
-					input: { scheduledAt: startOfDay(new Date()).toISOString() },
-					before: selected.task,
-				},
-				{
-					onSuccess: () => toast.success("Committed to today"),
-					onError: (err) => toast.error(err.message),
-				},
-			);
-		},
-		// Sizing a task has to be cheaper than opening the editor, or it never
-		// happens and the capacity readout stays a guess.
-		"shift+1": () => setEstimate(15),
-		"shift+2": () => setEstimate(30),
-		"shift+3": () => setEstimate(60),
-		"shift+4": () => setEstimate(90),
-		f: () => {
-			if (!selected) return;
-			const mutation = selected.task.startedAt ? stopTask : startTask;
-			mutation.mutate(selected.task.id, {
-				onError: (err) => toast.error(err.message),
-			});
-		},
-		o: () => {
-			if (disableOpenLink) return false;
-			if (!selected) return;
-			const titleSegs = toDisplaySegments(selected.task.title);
-			const notesSegs = toDisplaySegments(selected.task.notes ?? "");
-			const links: LinkChoice[] = [...titleSegs, ...notesSegs]
-				.filter((s) => s.type === "link")
-				.map((s) => ({
-					url: (s as { type: "link"; url: string; displayLabel: string }).url,
-					displayLabel: (
-						s as { type: "link"; url: string; displayLabel: string }
-					).displayLabel,
-				}));
-			if (links.length === 0) {
-				toast.info("No links in this task");
-			} else if (links.length === 1) {
-				window.open(ensureScheme(links[0].url), "_blank");
-			} else {
-				setPickerLinks(links);
-			}
 		},
 	});
 
@@ -320,7 +205,7 @@ function TaskCards({
 			<LinkPickerDialog
 				open={pickerLinks !== null}
 				links={pickerLinks ?? []}
-				onClose={() => setPickerLinks(null)}
+				onClose={closePicker}
 			/>
 		</>
 	);

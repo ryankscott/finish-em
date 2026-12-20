@@ -36,8 +36,10 @@ import {
 	sortTasks,
 } from "../lib/list-view";
 import { useProjects } from "../lib/queries";
+import { useTaskHotkeys } from "../lib/task-hotkeys";
 import { recordUndo, useUndo } from "../lib/undo";
 import { useUi } from "../state/ui";
+import { LinkPickerDialog } from "./LinkPickerDialog";
 
 const PREFS_KEY = "finish-em:list-view";
 const columnsKey = ["tasks", "list-columns"] as const;
@@ -109,6 +111,12 @@ export function TaskTable({
 	const selectedTasks = [...selected]
 		.map((id) => byId.get(id))
 		.filter((t): t is Task => Boolean(t));
+	const ordered = groups.flatMap((g) => g.tasks);
+	const [cursor, setCursor] = useState(0);
+	const [keyboardActive, setKeyboardActive] = useState(false);
+	const cursorIndex = Math.min(cursor, Math.max(0, ordered.length - 1));
+	const cursorTask = ordered[cursorIndex] as Task | undefined;
+	const bodyRef = useRef<HTMLTableSectionElement>(null);
 	const allSelected =
 		shown.length > 0 && shown.every((t) => selected.has(t.id));
 
@@ -215,6 +223,34 @@ export function TaskTable({
 					: { key, dir: 1 },
 		}));
 
+	const { pickerLinks, closePicker } = useTaskHotkeys({
+		tasks: ordered,
+		index: cursorIndex,
+		setIndex: (next) => {
+			setKeyboardActive(true);
+			setCursor(next);
+		},
+		// Ticked rows turn x and d into bulk actions, like the bar's buttons.
+		overrides: {
+			space: () => {
+				if (cursorTask) toggle(cursorTask.id);
+			},
+			escape: () => {
+				if (selected.size === 0) return false;
+				setSelected(new Set());
+			},
+			...(selectedTasks.length > 0 ? { x: bulkComplete, d: bulkDelete } : {}),
+		},
+	});
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the cursor moving is the trigger
+	useEffect(() => {
+		if (!keyboardActive) return;
+		bodyRef.current
+			?.querySelector("[data-cursor]")
+			?.scrollIntoView({ block: "nearest" });
+	}, [cursorIndex, keyboardActive]);
+
 	if (tasks.length === 0) {
 		return (
 			<div className="px-4 py-8 text-center text-sm text-muted">
@@ -314,7 +350,7 @@ export function TaskTable({
 								))}
 							</tr>
 						</thead>
-						<tbody>
+						<tbody ref={bodyRef}>
 							{groups.map((group) => (
 								<GroupRows
 									key={group.label || "all"}
@@ -324,10 +360,17 @@ export function TaskTable({
 									{group.tasks.map((task) => (
 										<tr
 											key={task.id}
+											data-cursor={task === cursorTask || undefined}
+											onPointerDown={() => {
+												setKeyboardActive(false);
+												setCursor(ordered.indexOf(task));
+											}}
 											className={
 												selected.has(task.id)
 													? "bg-accent-soft"
-													: "hover:bg-surface-raised"
+													: keyboardActive && task === cursorTask
+														? "bg-surface-raised outline-2 -outline-offset-2 outline-accent"
+														: "hover:bg-surface-raised"
 											}
 										>
 											<td className="border-b border-border px-1">
@@ -399,6 +442,11 @@ export function TaskTable({
 					/>
 				) : null}
 			</div>
+			<LinkPickerDialog
+				open={pickerLinks !== null}
+				links={pickerLinks ?? []}
+				onClose={closePicker}
+			/>
 		</>
 	);
 }
