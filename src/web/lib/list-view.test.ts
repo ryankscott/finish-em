@@ -8,6 +8,7 @@ import {
 	filterTasks,
 	groupTasks,
 	indexValues,
+	parseCardSort,
 	parsePrefs,
 	parseViewMode,
 	sortTasks,
@@ -109,5 +110,17 @@ describe("list view helpers", () => {
 		expect(parseViewMode("list")).toBe("list");
 		expect(parseViewMode(null)).toBe("cards");
 		expect(parseViewMode("grid")).toBe("cards");
+	});
+
+	it("defaults the card sort to due date, newest first", () => {
+		expect(parseCardSort(null)).toEqual({ key: "dueAt", dir: -1 });
+		expect(parseCardSort('{"key":"priority","dir":1}')).toEqual({
+			key: "priority",
+			dir: 1,
+		});
+		expect(parseCardSort('{"key":"notes","dir":1}')).toEqual({
+			key: "dueAt",
+			dir: -1,
+		});
 	});
 });

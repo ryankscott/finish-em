@@ -223,3 +223,27 @@ export type ViewMode = "cards" | "list";
 export function parseViewMode(raw: string | null): ViewMode {
 	return raw === "list" ? "list" : "cards";
 }
+
+/** Fields the card view can sort by; the first is the default. */
+export const CARD_SORT_KEYS = [
+	"dueAt",
+	"scheduledAt",
+	"priority",
+	"createdAt",
+	"title",
+	"projectId",
+] as const;
+
+export const DEFAULT_CARD_SORT: SortState = { key: "dueAt", dir: -1 };
+
+export function parseCardSort(raw: string | null): SortState {
+	try {
+		const v = JSON.parse(raw ?? "");
+		if (
+			(CARD_SORT_KEYS as readonly string[]).includes(v?.key) &&
+			(v.dir === 1 || v.dir === -1)
+		)
+			return { key: v.key, dir: v.dir };
+	} catch {}
+	return DEFAULT_CARD_SORT;
+}
