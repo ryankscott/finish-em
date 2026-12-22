@@ -62,10 +62,13 @@ const control =
  */
 export function TaskTable({
 	tasks,
+	disableOpenLink = false,
 	emptyMessage = "No tasks",
 }: {
 	tasks: Task[];
 	emptyMessage?: string;
+	/** Leaves `o` to the page, e.g. to open a project's own links. */
+	disableOpenLink?: boolean;
 }) {
 	const queryClient = useQueryClient();
 	const { openTaskEditor } = useUi();
@@ -226,6 +229,7 @@ export function TaskTable({
 	const { pickerLinks, closePicker } = useTaskHotkeys({
 		tasks: ordered,
 		index: cursorIndex,
+		disableOpenLink,
 		setIndex: (next) => {
 			setKeyboardActive(true);
 			setCursor(next);
