@@ -1,12 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-	ArrowDown,
-	ArrowUp,
-	ArrowUpRight,
-	Columns3,
-	Trash2,
-	X,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Columns3, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -22,6 +15,7 @@ import type { UndoRecord } from "@/shared/undo";
 import { snapshotTaskFields } from "@/shared/undo";
 
 import { api } from "../lib/api";
+import { cn } from "../lib/cn";
 import {
 	buildColumns,
 	type ColumnDef,
@@ -369,15 +363,19 @@ export function TaskTable({
 												setKeyboardActive(false);
 												setCursor(ordered.indexOf(task));
 											}}
-											className={
+											onClick={(e) => {
+												if (!isControl(e.target)) openTaskEditor(task);
+											}}
+											className={cn(
+												"cursor-pointer",
 												selected.has(task.id)
 													? "bg-accent-soft"
 													: keyboardActive && task === cursorTask
 														? "bg-surface-raised outline-2 -outline-offset-2 outline-accent"
-														: "hover:bg-surface-raised"
-											}
+														: "hover:bg-surface-raised",
+											)}
 										>
-											<td className="border-b border-border px-1">
+											<td className="cursor-default border-b border-border px-1">
 												<label className="flex size-10 cursor-pointer items-center justify-center">
 													<input
 														type="checkbox"
@@ -409,7 +407,6 @@ export function TaskTable({
 															col={col}
 															label={cellLabel(task, col, values)}
 															onEdit={() =>
-																col.editable &&
 																setEditing({ id: task.id, key: col.key })
 															}
 															onOpen={() => openTaskEditor(task)}
@@ -452,6 +449,14 @@ export function TaskTable({
 				onClose={closePicker}
 			/>
 		</>
+	);
+}
+
+/** Clicks on a row's own controls, or the checkbox cell, don't open the task. */
+function isControl(target: EventTarget): boolean {
+	return (
+		target instanceof Element &&
+		target.closest("button, input, select, label, a, td:first-child") !== null
 	);
 }
 
@@ -553,33 +558,23 @@ function CellDisplay({
 
 	if (col.key === "title") {
 		return (
-			<div className="flex items-center gap-2">
-				<button
-					type="button"
-					onClick={onEdit}
-					className={`min-h-10 min-w-40 flex-1 truncate text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent rounded-md ${task.status === "completed" ? "text-muted line-through" : ""}`}
-				>
-					{content}
-				</button>
-				<button
-					type="button"
-					onClick={onOpen}
-					aria-label={`Open ${task.title}`}
-					title="Open task"
-					className="flex h-10 shrink-0 items-center gap-1 rounded-lg border border-border px-2.5 text-xs text-muted hover:border-accent hover:text-foreground md:h-7"
-				>
-					Open
-					<ArrowUpRight className="size-3.5" />
-				</button>
-			</div>
+			<button
+				type="button"
+				onClick={onOpen}
+				className={`block min-h-10 w-full min-w-40 truncate text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent rounded-md ${task.status === "completed" ? "text-muted line-through" : ""}`}
+			>
+				{content}
+			</button>
 		);
 	}
+	// The sidebar edits every built-in field, so those cells are just part of the
+	// row. It has no fields for custom columns, so those still edit in place.
+	if (!col.custom) return content;
 	return (
 		<button
 			type="button"
 			onClick={onEdit}
-			disabled={!col.editable}
-			className="block min-h-10 w-full min-w-16 text-left disabled:cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent rounded-md"
+			className="block min-h-10 w-full min-w-16 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent rounded-md"
 		>
 			{content}
 		</button>
