@@ -66,7 +66,6 @@ function TaskCards({
 	emptyMessage = "No tasks",
 	showProject = true,
 	deletedView = false,
-	defaultProjectId,
 	disableOpenLink = false,
 	dimUnfocused = false,
 }: {
@@ -74,7 +73,6 @@ function TaskCards({
 	emptyMessage?: string;
 	showProject?: boolean;
 	deletedView?: boolean;
-	defaultProjectId?: number;
 	disableOpenLink?: boolean;
 	/**
 	 * Fade every row while one task is being worked on. Fades rather than hides,
@@ -147,7 +145,6 @@ function TaskCards({
 		index: clampedIndex,
 		setIndex: moveSelection,
 		deletedView,
-		defaultProjectId,
 		disableOpenLink,
 		overrides: {
 			space: () => {

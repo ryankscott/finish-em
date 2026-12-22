@@ -29,7 +29,6 @@ export function useTaskHotkeys({
 	index,
 	setIndex,
 	deletedView = false,
-	defaultProjectId,
 	disableOpenLink = false,
 	overrides = {},
 }: {
@@ -37,7 +36,6 @@ export function useTaskHotkeys({
 	index: number;
 	setIndex: (next: number | ((i: number) => number)) => void;
 	deletedView?: boolean;
-	defaultProjectId?: number;
 	disableOpenLink?: boolean;
 	overrides?: HotkeyMap;
 }) {
@@ -109,9 +107,6 @@ export function useTaskHotkeys({
 		},
 		s: () => {
 			if (selected) ui.openQuickAdd({ parentTask: selected });
-		},
-		a: () => {
-			ui.openQuickAdd({ projectId: defaultProjectId });
 		},
 		c: () => {
 			if (!selected) return;

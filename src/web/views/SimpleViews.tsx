@@ -159,7 +159,6 @@ export function InboxView() {
 				tasks={tasks}
 				emptyMessage="Inbox zero"
 				showProject={false}
-				defaultProjectId={inbox?.id}
 			/>
 		</>
 	);
@@ -283,7 +282,6 @@ export function ProjectView() {
 				tasks={tasks}
 				emptyMessage="No open tasks in this project"
 				showProject={false}
-				defaultProjectId={id}
 				disableOpenLink
 			/>
 			<LinkPickerDialog
