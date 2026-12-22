@@ -32,7 +32,11 @@ export function TaskListView({ allowTable = true, ...props }: TaskListProps) {
 		return (
 			<>
 				<ViewModeSlot />
-				<TaskTable tasks={props.tasks} emptyMessage={props.emptyMessage} />
+				<TaskTable
+					tasks={props.tasks}
+					emptyMessage={props.emptyMessage}
+					disableOpenLink={props.disableOpenLink}
+				/>
 			</>
 		);
 	}
