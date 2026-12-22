@@ -401,6 +401,7 @@ export function AppShell() {
 			<ChangeWatcher />
 			<ReminderWatcher />
 			<Toaster
+				className="app-toaster"
 				theme={ui.theme}
 				position={isMobile ? "top-center" : "bottom-right"}
 				mobileOffset={{
