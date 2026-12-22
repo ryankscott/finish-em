@@ -226,7 +226,7 @@ export function TaskFields({
 						</SelectContent>
 					</Select>
 				</div>
-				{!compact && deadlineRow}
+				{!compact && estimateRow}
 			</div>
 			<details className="group mt-4 text-sm">
 				<summary className="flex list-none items-center gap-2 [&::-webkit-details-marker]:hidden min-h-11 md:min-h-9 cursor-pointer py-3 text-xs text-muted">
